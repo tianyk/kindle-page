@@ -2,38 +2,50 @@
 
 一个给 Kindle 自带浏览器用的极简静态书库：封面、书名、作者、文件大小、下载按钮。
 
-页面本身是纯 HTML/CSS，没有 JavaScript；构建和本地服务器使用 Node.js，零第三方依赖。可以本地局域网用，也可以直接托管到 GitHub Pages。
+页面本身是纯 HTML/CSS，没有 JavaScript；构建和本地服务器使用 Node.js + pnpm，零第三方依赖。可以本地局域网用，也可以托管到 GitHub Pages。
 
 ![screenshot](screenshot.png)
 
-## 特点
+## 需要编译吗？
 
-- 纯静态输出，可托管到 GitHub Pages、Cloudflare Pages 或任意静态服务器
-- 无 JS、无外部字体/脚本，页面轻量
-- 只列 Kindle 原生支持的 **AZW3 / MOBI / PDF / TXT**；EPUB 会被 `build.js` 拒绝
-- 中文书名用于显示，实际文件名保持英文/拼音，避免 Kindle 浏览器下载中文文件名失败
-- 自带 `basic.html` 纯文字兜底页
-- 本地附带 `server.js`，可通过 Wi-Fi 把书传给 Kindle，不需要 USB
-- 页面不会修改 Kindle 系统，不会触发 OTA，不需要越狱或美亚账号
+不需要传统意义上的编译或打包。
+
+`pnpm build` 只是运行 `build.js`，把 `books.json` + `styles.css` 生成两个静态 HTML 文件：
+
+- `index.html`
+- `basic.html`
+
+输出的就是普通 HTML/CSS，GitHub Pages 直接托管，不需要 Node 运行时。Node 代码本身也不需要编译。
 
 ## 环境要求
 
 - Node.js 18 或更高版本
-- 不需要 `npm install`（没有第三方依赖）
+- pnpm 11（`package.json` 里已固定 `pnpm@11.8.0`）
+- 没有第三方依赖；`pnpm install` 主要是生成/校验 `pnpm-lock.yaml`
+
+如果本机没有 pnpm：
+
+```bash
+corepack enable
+# 或
+npm install -g pnpm
+```
 
 ## 目录结构
 
 ```text
 .
-├── books.json          # 书目数据
-├── books/              # 电子书文件（AZW3/MOBI/PDF/TXT）
-├── covers/             # 封面缩略图（建议 160×240 JPEG）
-├── build.js            # 生成 index.html / basic.html
-├── server.js           # 本地 Wi-Fi 服务器
-├── styles.css          # 页面样式（构建时内联）
-├── index.html          # 生成后的图书列表
-├── basic.html          # 纯文字兜底页
+├── books.json                    # 书目数据
+├── books/                        # 电子书文件（AZW3/MOBI/PDF/TXT）
+├── covers/                       # 封面缩略图（建议 160×240 JPEG）
+├── build.js                      # 生成 index.html / basic.html
+├── server.js                     # 本地 Wi-Fi 服务器
+├── styles.css                    # 页面样式（构建时内联）
+├── index.html                    # 生成后的图书列表
+├── basic.html                    # 纯文字兜底页
 ├── package.json
+├── pnpm-lock.yaml
+├── .github/workflows/pages.yml   # GitHub Pages 自动构建/部署
 ├── screenshot.png
 ├── LICENSE
 └── NOTICE.md
@@ -43,7 +55,8 @@
 
 ```bash
 cd kindle-library
-npm start
+pnpm install
+pnpm start
 ```
 
 电脑打开：
@@ -67,7 +80,7 @@ ipconfig getifaddr en0
 改端口：
 
 ```bash
-PORT=8001 npm start
+PORT=8001 pnpm start
 ```
 
 ## 修改页面后重新生成
@@ -75,7 +88,7 @@ PORT=8001 npm start
 修改 `books.json`、`styles.css` 或增删书后：
 
 ```bash
-npm run build
+pnpm build
 ```
 
 会重新生成 `index.html` 和 `basic.html`。
@@ -98,7 +111,7 @@ npm run build
 4. 重新生成页面：
 
 ```bash
-npm run build
+pnpm build
 ```
 
 5. 刷新 Kindle 上的页面。
@@ -109,10 +122,24 @@ EPUB 需要先转成 AZW3，例如用 Calibre：
 ebook-convert book.epub book.azw3
 ```
 
-## 部署到 GitHub Pages
+## 部署到 GitHub Pages：推荐用 GitHub Actions
 
-1. 在 GitHub 新建一个 **public** 仓库，不要勾选自动生成 README。
-2. 在本地项目目录执行：
+项目已经带了 `.github/workflows/pages.yml`，使用 pnpm 构建并部署。流程是：
+
+```text
+push main
+  → checkout
+  → 安装 pnpm 11.8.0 + Node 22
+  → pnpm install --frozen-lockfile
+  → pnpm build
+  → 上传 index.html / basic.html / books / covers
+  → 部署到 GitHub Pages
+```
+
+### 步骤
+
+1. 在 GitHub 新建一个 **public** 仓库，名字比如 `kindle-library`，不要勾选自动生成 README。
+2. 本地推送：
 
 ```bash
 git remote add origin https://github.com/<你的用户名>/kindle-library.git
@@ -120,15 +147,52 @@ git push -u origin main
 ```
 
 3. 打开仓库 **Settings → Pages**。
-4. **Build and deployment → Source** 选择 **Deploy from a branch**。
-5. 分支选 **main**，目录选 **/(root)**，保存。
-6. 等 1–2 分钟，访问：
+4. **Build and deployment → Source** 选择 **GitHub Actions**。
+5. 回到 **Actions** 页面，确认 `Deploy Kindle Library` 运行成功。
+6. 访问：
 
 ```text
 https://<你的用户名>.github.io/kindle-library/
 ```
 
-之后每次修改书或 `books.json`，运行 `npm run build`，提交并 push，GitHub Pages 会自动更新。
+之后每次修改书或 `books.json`，只要 push 到 `main`，Action 会自动重新构建并部署，不需要本地先跑 `pnpm build`。
+
+### 不想用 Action 的备选方案
+
+也可以每次本地构建后提交，使用分支部署：
+
+```bash
+pnpm build
+git add index.html basic.html books books.json covers
+git commit -m "Update books"
+git push
+```
+
+然后 **Settings → Pages → Source** 选 **Deploy from a branch**，分支 `main`，目录 `/(root)`。
+
+## 已经有 GitHub Pages 了，会有影响吗？
+
+一般不会有影响，前提是**新建一个独立仓库**，不要覆盖现有的用户站。
+
+GitHub Pages 分两种：
+
+- **用户站 / 组织站**：仓库名必须是 `<用户名>.github.io`，一个账号只能有一个，地址是 `https://<用户名>.github.io/`。
+- **项目站**：仓库名任意，地址是 `https://<用户名>.github.io/<仓库名>/`，一个账号可以有多个。
+
+所以你新建 `kindle-library` 仓库后，它会是：
+
+```text
+https://<用户名>.github.io/kindle-library/
+```
+
+和现有的用户站或别的项目站并存，不会互相覆盖。
+
+几个注意点：
+
+- **不要**把本项目放进 `<用户名>.github.io` 仓库，否则会替换现有主页。
+- 如果现有**用户站**配置了自定义域名，按 GitHub 规则，这个自定义域名默认也会用于同账号下的项目站，所以新项目可能会出现在 `https://<你的域名>/kindle-library/`，而不只是 `github.io`。先用默认地址测试，确认没问题再考虑绑子域名。
+- 如果现有用户站根目录里已经有 `kindle-library/` 这个目录，会和新项目路径冲突；换个仓库名或目录名即可。
+- GitHub Actions 是仓库级的；新仓库的 Action 不会影响现有页面的部署。
 
 ## GitHub Pages 的限制和风险
 
@@ -149,8 +213,9 @@ https://<你的用户名>.github.io/kindle-library/
 ## 开发说明
 
 - `build.js` 读取 `books.json` 和 `styles.css`，生成两个静态 HTML 文件。
-- `server.js` 只是一个本地静态服务器，支持 GET/HEAD、下载头、封面和 `/health`。
-- 没有第三方依赖；如果以后加依赖，正常使用 `npm install` 和 `package-lock.json` 即可。
+- `server.js` 是本地静态服务器，支持 GET/HEAD、下载头、封面和 `/health`。
+- `package.json` 的 `packageManager` 固定为 `pnpm@11.8.0`。
+- 没有第三方依赖；如果以后加依赖，正常使用 `pnpm add` 和 `pnpm-lock.yaml` 即可。
 
 ## 许可
 
