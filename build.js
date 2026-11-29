@@ -54,6 +54,9 @@ function build() {
     }
 
     if (!resolved.available) {
+      if (!resolved.needsConversion) {
+        throw new Error(`Missing final file: ${resolved.output}`);
+      }
       pending.push(book);
       continue;
     }

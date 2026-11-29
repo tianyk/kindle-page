@@ -104,8 +104,9 @@ LIBRARY_DIR="$HOME/Documents/Books/Kindle" pnpm convert
 │   └── convert.js            # EPUB/MOBI/AZW -> AZW3（本地/CI）
 ├── docs/                     # 维护文档（架构/部署/书库/维护/隐私）
 └── .github/workflows/
-    ├── pages.yml             # 构建并部署 GitHub Pages
-    └── ci.yml                # 构建/检查，防止提交过期产物
+    ├── pages.yml             # 构建、转换并部署 GitHub Pages
+    ├── ci.yml                # 构建/转换/检查
+    └── convert.yml           # 手动云端转换，上传 AZW3 artifact
 ```
 
 ## 数据模型

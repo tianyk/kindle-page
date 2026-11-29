@@ -101,6 +101,17 @@ Settings → Pages → Source → GitHub Actions
 
 然后重跑 workflow。
 
+### 手动云端转换（不部署）
+
+Actions → **Convert Books** → **Run workflow**：
+
+- 安装 Calibre（有 EPUB/MOBI/AZW 时）
+- `pnpm convert --require`
+- `pnpm check` / `pnpm build`
+- 上传 `kindle-library-azw3` artifact（books/covers/books.json/conversion.json/index.html/basic.html）
+
+适合 private repo；不要把个人版权书放 public repo。
+
 ### 备选：分支部署
 
 如果不想用 Actions：

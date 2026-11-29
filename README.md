@@ -225,7 +225,9 @@ git push -u origin main
 https://<你的用户名>.github.io/kindle-page/
 ```
 
-之后每次修改书或 `books.json`，只要 push 到 `main`，Action 会自动重新构建并部署，不需要本地先跑 `pnpm build`。
+之后每次修改书或 `books.json`，只要 push 到 `main`，Action 会自动转换、重新构建并部署，不需要本地先跑 `pnpm build`。
+
+如果只想让云端转换、不想部署，可以手动运行 **Actions → Convert Books → Run workflow**，完成后下载 `kindle-library-azw3` artifact。这个方式适合 private repo；public repo 的 artifact 也可能被公开下载。
 
 > 如果 Action 在 **Configure Pages** 步骤报 `Resource not accessible by integration`，说明仓库还没有开启 Pages。GitHub 的 `GITHUB_TOKEN` 不能创建 Pages 站点，必须手动到 **Settings → Pages → Source** 选择 **GitHub Actions**，保存后重跑 workflow。
 
