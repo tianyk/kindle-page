@@ -57,12 +57,16 @@ function filterBooks(books, filter) {
 }
 
 function renderFilters(activeSlug, books) {
-  return `<div class="filters">${FILTERS.map((filter) => {
-    const count = filterBooks(books, filter).length;
-    const href = filter.slug === "all" ? "index.html" : `tag-${filter.slug}.html`;
-    const active = filter.slug === activeSlug ? " active" : "";
-    return `<a class="${active.trim()}" href="${href}">${filter.label} <small>${count}</small></a>`;
-  }).join("")}</div>`;
+  return `<div class="filters">${FILTERS.filter(
+    (filter) => filter.slug === "all" || filter.slug === activeSlug || filterBooks(books, filter).length > 0
+  )
+    .map((filter) => {
+      const count = filterBooks(books, filter).length;
+      const href = filter.slug === "all" ? "index.html" : `tag-${filter.slug}.html`;
+      const active = filter.slug === activeSlug ? " active" : "";
+      return `<a class="${active.trim()}" href="${href}">${filter.label} <small>${count}</small></a>`;
+    })
+    .join("")}</div>`;
 }
 
 function renderRows(books) {
@@ -161,6 +165,12 @@ function renderBasic(books) {
 }
 
 function build() {
+  for (const name of fs.readdirSync(ROOT)) {
+    if (/^tag-.*\.html$/.test(name)) {
+      fs.unlinkSync(path.join(ROOT, name));
+    }
+  }
+
   const source = JSON.parse(
     fs.readFileSync(path.join(ROOT, "books.json"), "utf8")
   );
