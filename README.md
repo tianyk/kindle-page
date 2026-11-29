@@ -159,6 +159,8 @@ https://<你的用户名>.github.io/kindle-page/
 
 之后每次修改书或 `books.json`，只要 push 到 `main`，Action 会自动重新构建并部署，不需要本地先跑 `pnpm build`。
 
+> 如果 Action 在 **Configure Pages** 步骤报 `Resource not accessible by integration`，说明仓库还没有开启 Pages。GitHub 的 `GITHUB_TOKEN` 不能创建 Pages 站点，必须手动到 **Settings → Pages → Source** 选择 **GitHub Actions**，保存后重跑 workflow。
+
 ### 不想用 Action 的备选方案
 
 也可以每次本地构建后提交，使用分支部署：
