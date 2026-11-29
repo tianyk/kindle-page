@@ -45,6 +45,7 @@
 - Node.js 18 或更高版本
 - pnpm 11（`package.json` 里已固定 `pnpm@11.8.0`）
 - 没有第三方依赖；`pnpm install` 主要是生成/校验 `pnpm-lock.yaml`
+- 默认 `build` / `start` 不需要 Calibre；只有本地 `pnpm convert` 需要 `ebook-convert`
 
 如果本机没有 pnpm：
 
