@@ -5,13 +5,10 @@ const fs = require("fs");
 const path = require("path");
 const { resolveEntry } = require("./resolve");
 
-const PROJECT_ROOT = path.resolve(__dirname, "..");
-const PUBLIC_MODE = !process.env.LIBRARY_DIR;
-const ROOT = PUBLIC_MODE ? PROJECT_ROOT : path.resolve(process.env.LIBRARY_DIR);
+const ROOT = path.resolve(__dirname, "..");
 const BOOKS_DIR = path.join(ROOT, "books");
 const COVERS_DIR = path.join(ROOT, "covers");
 const BOOKS_JSON = path.join(ROOT, "books.json");
-const MANIFEST_JSON = path.join(ROOT, "manifest.json");
 const REQUIRE_CONVERTED =
   process.env.REQUIRE_CONVERTED === "1" ||
   process.argv.includes("--require-converted");
@@ -52,9 +49,9 @@ function checkBasename(value, label) {
   }
 }
 
-function checkBooks(books, source) {
+function checkBooks(books) {
   if (!Array.isArray(books)) {
-    fail(`${source} must be an array`);
+    fail("books.json must be an array");
     return;
   }
 
@@ -63,7 +60,7 @@ function checkBooks(books, source) {
   const seenTitles = new Set();
 
   books.forEach((book, index) => {
-    const prefix = `${source}[${index}]`;
+    const prefix = `books.json[${index}]`;
     if (!book || typeof book !== "object") {
       fail(`${prefix} must be an object`);
       return;
@@ -132,55 +129,15 @@ function checkBooks(books, source) {
   });
 }
 
-function checkPublicTree() {
-  for (const dir of [BOOKS_DIR, COVERS_DIR]) {
-    if (!fs.existsSync(dir)) {
-      fail(`missing directory: ${path.relative(PROJECT_ROOT, dir)}`);
-      continue;
-    }
-    const files = fs.readdirSync(dir).filter((name) => name !== ".gitkeep");
-    if (files.length) {
-      fail(
-        `public repo must not contain book/cover files: ${path.relative(
-          PROJECT_ROOT,
-          dir
-        )}/${files[0]}`
-      );
-    }
-  }
-  if (fs.existsSync(MANIFEST_JSON)) {
-    fail("public repo must not contain manifest.json");
-  }
-  if (fs.existsSync(BOOKS_JSON)) {
-    try {
-      const books = JSON.parse(fs.readFileSync(BOOKS_JSON, "utf8"));
-      if (Array.isArray(books) && books.length) {
-        fail("public repo books.json must be empty");
-      }
-    } catch {
-      // readJson already reports parse errors.
-    }
-  }
-}
-
 function main() {
-  console.log(
-    `Checking ${PUBLIC_MODE ? "public repo" : "private library"}: ${ROOT}`
-  );
+  console.log(`Checking library: ${ROOT}`);
 
   if (!fs.existsSync(ROOT)) {
     fail(`library directory not found: ${ROOT}`);
   }
 
   const books = readJson(BOOKS_JSON, "books.json");
-  if (books) checkBooks(books, "books.json");
-
-  if (!PUBLIC_MODE && fs.existsSync(MANIFEST_JSON)) {
-    const manifest = readJson(MANIFEST_JSON, "manifest.json");
-    if (manifest) checkBooks(manifest, "manifest.json");
-  }
-
-  if (PUBLIC_MODE) checkPublicTree();
+  if (books) checkBooks(books);
 
   for (const message of warnings) {
     console.warn(`WARN  ${message}`);

@@ -7,9 +7,7 @@ const crypto = require("crypto");
 const { spawnSync } = require("child_process");
 const { resolveEntry } = require("./resolve");
 
-const ROOT = process.env.LIBRARY_DIR
-  ? path.resolve(process.env.LIBRARY_DIR)
-  : path.resolve(__dirname, "..");
+const ROOT = path.resolve(__dirname, "..");
 const BOOKS_DIR = path.join(ROOT, "books");
 const COVERS_DIR = path.join(ROOT, "covers");
 const BOOKS_JSON = path.join(ROOT, "books.json");

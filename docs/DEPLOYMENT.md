@@ -25,12 +25,6 @@ macOS 查 IP：
 ipconfig getifaddr en0
 ```
 
-私密书库：
-
-```bash
-LIBRARY_DIR="$HOME/Documents/Books/Kindle" pnpm start
-```
-
 ## GitHub Pages（推荐：GitHub Actions）
 
 仓库：
@@ -65,7 +59,7 @@ push main
 
 - 已有 AZW3 会跳过；`conversion.json` + Actions cache 避免重复转换。
 - 公开仓库空书库时不会安装 Calibre。
-- **个人版权书不要放 public 仓库**；云端转换只适合 private repo 或公版书。
+- **public 仓库只能放有权公开的书**；否则改用本地或带鉴权的私有托管。
 
 ### 第一次部署
 
@@ -110,7 +104,7 @@ Actions → **Convert Books** → **Run workflow**：
 - `pnpm check` / `pnpm build`
 - 上传 `kindle-library-azw3` artifact（books/covers/books.json/conversion.json/index.html/basic.html）
 
-适合 private repo；不要把个人版权书放 public repo。
+适合只想转换、不想部署的场景；public 仓库只能放有权公开的书。
 
 ### 备选：分支部署
 
@@ -181,7 +175,7 @@ https://tianyk.github.io/kindle-page/
 - [ ] `pnpm check` 通过
 - [ ] `pnpm build` 后 `git diff --exit-code` 通过
 - [ ] `books/` 仍然只有 `.gitkeep`（公开仓库）
-- [ ] 没有私密书/路径被提交
+- [ ] 已确认书库内容的公开分发权
 - [ ] Actions 的 build 和 deploy 都是绿色
 - [ ] 线上页面 200
 - [ ] 线上 `.azw3` 返回 `application/octet-stream`

@@ -5,9 +5,7 @@ const fs = require("fs");
 const path = require("path");
 const { resolveEntry } = require("./scripts/resolve");
 
-const ROOT = process.env.LIBRARY_DIR
-  ? path.resolve(process.env.LIBRARY_DIR)
-  : __dirname;
+const ROOT = __dirname;
 const STYLES = path.join(__dirname, "styles.css");
 const BOOKS_DIR = path.join(ROOT, "books");
 const COVERS_DIR = path.join(ROOT, "covers");

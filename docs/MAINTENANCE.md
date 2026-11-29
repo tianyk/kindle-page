@@ -4,7 +4,7 @@
 
 1. 读 `AGENTS.md`。
 2. 读本文件和相关模块文档。
-3. `git status` 确认工作区干净，且没有私密书被误加入。
+3. `git status` 确认工作区改动范围，尤其是书库文件的增删。
 4. 不要直接改 `index.html` / `basic.html`；它们是生成物，改 `build.js` / `styles.css` / `books.json`。
 
 ## 标准流程
@@ -44,7 +44,7 @@ curl -I "http://127.0.0.1:8000/books/<url-encoded-file>"
 - `Content-Type: application/octet-stream`
 - `Content-Disposition: attachment; filename="..."; filename*=UTF-8''...`
 
-## 公开仓库卫生检查
+## 书库卫生检查
 
 提交前：
 
@@ -55,27 +55,20 @@ git diff --cached --stat
 
 确认：
 
-- `books/` 只有 `.gitkeep`
-- `covers/` 只有 `.gitkeep`
-- `books.json` 是 `[]`
-- 没有 `manifest.json`、没有 `.azw3`/`.mobi`/`.pdf`/`.epub`
-- 没有个人路径、token、密码、Kindle 序列号
-
-如果发现私密书被 staged：
-
-```bash
-git restore --staged .
-# 确认 .gitignore 覆盖后，再重新 add 代码文件
-```
+- `books.json` 条目数和 `books/` 文件数一致
+- 没有重复书名/重复输出
+- 封面存在，文件名和 `books.json` 一致
+- 没有 token、密码、Kindle 序列号
+- **已确认书库内容的公开分发权**（public 仓库 + Pages 是公开的）
 
 不要用 `git add -A` 后直接提交，先看 `git status`。
 
-## 私密书库验证
+## 书库验证
 
 ```bash
-LIBRARY_DIR="$HOME/Documents/Books/Kindle" pnpm check
-LIBRARY_DIR="$HOME/Documents/Books/Kindle" pnpm build
-LIBRARY_DIR="$HOME/Documents/Books/Kindle" pnpm start
+pnpm check
+pnpm build
+pnpm start
 ```
 
 - 页面显示的书数应等于 `books.json` 条目数。
@@ -169,8 +162,7 @@ push 后：
 
 ## 数据变更规范
 
-- 公开仓库的数据变更只能是空书库/公版演示。
-- 私密书库变更不提交。
+- push 前确认书籍的公开分发权；public 仓库 + Pages 是公开的。
 - 修改 `books.json` 后必须 `pnpm build`。
 - 修改封面/文件名后检查 `books.json` 引用。
 - 不确定作者/译者时，用 `未知` 或保留原元数据，不要编造。
@@ -178,7 +170,7 @@ push 后：
 ## 安全
 
 - 不提交 token、密码、Kindle 序列号、账号信息。
-- 不把私密书库路径写进公开代码；文档用 `$HOME/...` 示例。
+- 不把本机绝对路径写进代码；文档用 `$HOME/...` 示例。
 - 不在公开 Issue/PR 里贴书籍内容或版权文件。
 - 不绕过 DRM。
 - 不修改 Kindle 系统。
@@ -187,6 +179,5 @@ push 后：
 
 - [ ] 书多时加分页/字母索引
 - [ ] 可选搜索（服务端，避免前端 JS）
-- [ ] 公版书演示目录与私密库彻底分离
-- [ ] 私密远程访问方案（VPS + token，非 GitHub Pages）
-- [ ] 更完善的导入脚本（本地运行，不提交书籍）
+- [ ] 更完善的导入脚本（本地运行）
+- [ ] 书库备份/恢复流程

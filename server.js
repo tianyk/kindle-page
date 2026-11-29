@@ -5,9 +5,7 @@ const http = require("http");
 const fs = require("fs");
 const path = require("path");
 
-const ROOT = process.env.LIBRARY_DIR
-  ? path.resolve(process.env.LIBRARY_DIR)
-  : __dirname;
+const ROOT = __dirname;
 const PORT = Number(process.env.PORT) || 8000;
 const HOST = process.env.HOST || "0.0.0.0";
 

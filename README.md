@@ -6,7 +6,7 @@
 
 > 与 Amazon 无关。Kindle 是 Amazon 的商标，本项目只是一个个人阅读辅助工具。
 
-仓库默认是空书库；`books/` 和 `covers/` 初始为空，添加第一本书后运行 `pnpm build`。
+书库直接在仓库根目录：`books.json` + `books/` + `covers/`。push 前请确认每本书的公开分发权；GitHub Pages 是公开站点。
 
 ## 文档
 
@@ -15,7 +15,7 @@
 - [docs/DEPLOYMENT.md](docs/DEPLOYMENT.md)：本地/线上部署、GitHub Pages、排错
 - [docs/LIBRARY.md](docs/LIBRARY.md)：iCloud/iBooks/Kindle 导入、命名、Calibre 转换
 - [docs/MAINTENANCE.md](docs/MAINTENANCE.md)：AI 维护清单、验证、常见故障
-- [docs/PRIVACY.md](docs/PRIVACY.md)：公开/私密边界、版权、DRM、设备安全
+- [docs/PRIVACY.md](docs/PRIVACY.md)：公开站点、版权、DRM、设备安全
 
 ## 需要编译吗？
 
@@ -37,7 +37,7 @@
   - 有，就安装 Calibre 并转成 AZW3
   - 已有对应 AZW3 的，跳过，避免重复转换
   - 用 `conversion.json` 记录源文件 SHA1，源文件变化才重转
-- 云端转换的前提是书在仓库里；**个人版权书请用 private repo，不要放 public 仓库**。
+- 云端转换的前提是书在仓库里；push 到 public 仓库前必须确认公开分发权。
 - `pnpm build` 会跳过尚未转换的条目，页面上显示“待转换”；转换完成后刷新即可。
 
 ## 环境要求
@@ -61,7 +61,7 @@ npm install -g pnpm
 .
 ├── AGENTS.md                     # AI/维护者入口
 ├── books.json                    # 书目数据
-├── books/                        # 电子书文件（AZW3/MOBI/PDF/TXT）
+├── books/                        # 电子书源文件/成品（EPUB/MOBI/AZW/AZW3/PDF/TXT）
 ├── covers/                       # 封面缩略图（建议 160×240 JPEG）
 ├── build.js                      # 生成 index.html / basic.html
 ├── server.js                     # 本地 Wi-Fi 服务器
@@ -76,8 +76,9 @@ npm install -g pnpm
 ├── package.json
 ├── pnpm-lock.yaml
 ├── .github/workflows/
-│   ├── pages.yml                 # GitHub Pages 自动构建/部署
-│   └── ci.yml                    # 构建/检查
+│   ├── pages.yml                 # GitHub Pages 自动转换/构建/部署
+│   ├── ci.yml                    # 转换/构建/检查
+│   └── convert.yml               # 手动云端转换，上传 AZW3 artifact
 └── LICENSE
 ```
 
@@ -116,33 +117,6 @@ ipconfig getifaddr en0
 ```bash
 PORT=8001 pnpm start
 ```
-
-## 私密书库（不提交到 GitHub）
-
-公开仓库只放代码和空书库。个人书可以放在仓库外，例如：
-
-```text
-~/Documents/Books/Kindle/
-├── books/
-├── covers/
-├── books.json
-└── manifest.json
-```
-
-然后通过 `LIBRARY_DIR` 让同一套工具构建/预览私密书库：
-
-```bash
-LIBRARY_DIR="$HOME/Documents/Books/Kindle" pnpm check
-LIBRARY_DIR="$HOME/Documents/Books/Kindle" pnpm build
-LIBRARY_DIR="$HOME/Documents/Books/Kindle" pnpm start
-
-# 可选：本地转换；不跑则交给 GitHub Actions
-LIBRARY_DIR="$HOME/Documents/Books/Kindle" pnpm convert
-```
-
-`LIBRARY_DIR` 里需要有 `books/`、`covers/`、`books.json`；`pnpm build` 会把 `index.html` / `basic.html` 写进该目录，`pnpm start` 也会服务该目录。
-
-这样个人书不会进入公开仓库，公开的 GitHub Pages 仍然是空书库。
 
 ## 修改页面后重新生成
 

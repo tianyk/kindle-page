@@ -24,13 +24,12 @@ books.json + books/（可含 EPUB）+ covers/ + styles.css
 ### `build.js`
 
 - 读取 `books.json`、`styles.css`。
-- 校验每本书的文件存在、扩展名是 AZW3/MOBI/PDF/TXT。
+- 校验每本书的源文件存在，扩展名属于 EPUB/MOBI/AZW/AZW3/PDF/TXT。
+- 只渲染已经存在的最终文件；EPUB 未转换时跳过并显示“待转换”。
 - 生成两个文件：
   - `index.html`：带封面的列表
   - `basic.html`：纯文字兜底页
-- 输出目录由 `LIBRARY_DIR` 决定：
-  - 不设置：项目根目录（公开空书库）
-  - 设置：外部私密书库目录
+- 输出到项目根目录。
 
 ### `styles.css`
 
@@ -49,13 +48,12 @@ books.json + books/（可含 EPUB）+ covers/ + styles.css
 - `/books/*` → 下载，带 `Content-Disposition`
 - `/health` → `ok`
 - 路径做了目录穿越保护。
-- `LIBRARY_DIR` 可把服务根目录指向私密书库。
+- 服务根目录固定为项目根目录。
 
 ### 数据文件
 
 - `books.json`：页面展示用的最小字段：`title`、`author`、`file`、`cover`。
-- `manifest.json`（仅私密书库）：来源、格式、大小、备注、原文件名，方便回溯。
-- `conversion.json`（私密库/CI 缓存）：记录源文件 SHA1 -> AZW3，避免重复转换；不提交到公开仓库。
+- `conversion.json`（本地/CI 缓存）：记录源文件 SHA1 -> AZW3，避免重复转换；被 `.gitignore` 忽略。
 - `books/`：源文件或成品；文件名必须和 `books.json` 的 `file` 一致。
 - `covers/`：封面，文件名必须和 `books.json` 的 `cover` 一致。
 
@@ -63,7 +61,7 @@ books.json + books/（可含 EPUB）+ covers/ + styles.css
 
 - 书量小，JSON 足够。
 - 静态构建、零运行时依赖，AI 维护成本低。
-- 私密书库不进公开仓库，JSON 也方便本地备份。
+- 书库直接随仓库管理，便于备份和版本回滚。
 
 ## 转换放在哪：本地可选，云端默认
 
@@ -88,20 +86,20 @@ books.json + books/（含 EPUB）
 
 注意：
 
-- 云端转换的前提是**书在仓库里**。当前公开仓库是空书库；个人版权书应放在 private repo/private 工作流，不要放 public 仓库。
-- 公开仓库没有 EPUB 时，Actions 不安装 Calibre，部署仍然很轻。
+- 云端转换的前提是**书在仓库里**；push 到 public 仓库前确认公开分发权。
+- 没有 EPUB 时，Actions 不安装 Calibre，部署仍然很轻。
 - Calibre 安装/转换慢，所以只在检测到 EPUB/MOBI/AZW 时执行。
 - 本地 `pnpm build` 会跳过未转换条目并显示“待转换”；云端转换后页面才完整。
 
-## 公开站与私密站
+## 运行形态
 
-| | 公开站 | 私密站 |
+| | 本地 | GitHub Pages |
 |---|---|---|
-| 位置 | GitHub Pages | 本地 Node 服务 |
-| 数据 | `books.json`（空/公版） | `LIBRARY_DIR` |
-| 访问 | 互联网 | 同一 Wi-Fi |
-| 版权 | 只能公版/授权 | 个人使用 |
-| 部署 | GitHub Actions | `pnpm start` |
+| 服务 | `pnpm start` | 静态托管 |
+| 数据 | 仓库内 `books.json` + `books/` | 同左 |
+| 访问 | 同一 Wi-Fi | 互联网（公开） |
+| 转换 | 可选 `pnpm convert` | Actions 自动转换 |
+| 版权 | 本机使用 | 只能公版/授权 |
 
 ## Kindle 兼容性决策
 
