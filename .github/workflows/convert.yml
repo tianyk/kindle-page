@@ -31,6 +31,7 @@ jobs:
         run: test -f conversion.json || printf '{"version":1,"books":{}}\n' > conversion.json
 
       - name: Cache converted AZW3
+        if: hashFiles('books/*.epub', 'books/*.mobi', 'books/*.azw') != ''
         uses: actions/cache@v4
         with:
           path: |
