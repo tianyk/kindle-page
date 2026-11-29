@@ -1,0 +1,32 @@
+[
+  {
+    "title": "时间机器",
+    "author": "H. G. Wells",
+    "file": "the-time-machine.azw3",
+    "cover": "time.jpg"
+  },
+  {
+    "title": "巴斯克维尔猎犬",
+    "author": "Arthur Conan Doyle",
+    "file": "the-hound-of-the-baskervilles.azw3",
+    "cover": "hound.jpg"
+  },
+  {
+    "title": "福尔摩斯探案集",
+    "author": "Arthur Conan Doyle",
+    "file": "the-adventures-of-sherlock-holmes.azw3",
+    "cover": "sherlock.jpg"
+  },
+  {
+    "title": "傲慢与偏见",
+    "author": "Jane Austen",
+    "file": "pride-and-prejudice.azw3",
+    "cover": "pride.jpg"
+  },
+  {
+    "title": "弗兰肯斯坦",
+    "author": "Mary Shelley",
+    "file": "frankenstein.azw3",
+    "cover": "frankenstein.jpg"
+  }
+]
