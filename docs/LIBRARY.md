@@ -223,6 +223,27 @@ ebook-convert "input.epub" "output.azw3" \
 
 重复项不要加入 `books.json`；可在 `manifest.json` 里保留来源备注。
 
+## 云端转换：private repo 方案
+
+GitHub Actions 只能看到仓库里的文件，看不到本机的 `$HOME/Documents/Books/Kindle`。要真正走云端转换：
+
+1. 新建一个 **private** 仓库，例如 `kindle-page-private`。
+2. 把本项目代码复制进去。
+3. 把私密书库的 `books/`、`covers/`、`books.json`、`manifest.json` 复制进去。
+4. push 到 `main`。
+5. Actions 会：
+   - 检测 EPUB/MOBI/AZW
+   - 安装 Calibre
+   - `pnpm convert --require`
+   - 缓存 AZW3，避免重复转换
+6. 不想部署时，运行 **Actions → Convert Books**，下载 `kindle-library-azw3` artifact。
+
+注意：
+
+- **不要**把个人版权书放进 public 仓库。
+- private repo 的 GitHub Pages 默认仍可能是公开站点；如果要私密，使用 artifact 或另做带鉴权的托管。
+- 公开仓库保持空书库，只用于代码/公版演示。
+
 ## 本地构建与预览
 
 ```bash
