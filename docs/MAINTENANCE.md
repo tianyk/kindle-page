@@ -144,6 +144,13 @@ push 后：
 - 预期行为：ASCII fallback 是 `book.mobi`，`filename*` 里是中文。
 - 老浏览器可能只用 fallback；书的内容/元数据不受影响。
 
+### 8. Kindle 提示“文件类型无效，只支持 .azw .prc .mobi 或 .txt”
+
+- 下载链接指向了 `.azw3` 或 `.pdf`，Kindle 浏览器（5.16.4+）拒绝。
+- 运行 `pnpm convert`，确认 `books.json` 的 `file` 都以 `.mobi` / `.txt` 结尾。
+- 再运行 `pnpm build`，重新部署。
+- 用 `curl -I` 检查线上链接：URL 必须以 `.mobi` 结尾。
+
 ## 依赖策略
 
 - 默认零第三方依赖。
