@@ -101,53 +101,21 @@ td.action {
   border-radius: 3px;
   white-space: nowrap;
 }
+.empty {
+  margin: 22px 0 0;
+  padding: 16px;
+  border: 1px solid #ddd;
+  color: #555;
+  font-size: 14px;
+  line-height: 1.6;
+}
 </style>
 </head>
 <body>
 <div class="wrap">
-<div class="header"><h1>书库</h1><span class="count">5 本</span></div>
+<div class="header"><h1>书库</h1><span class="count">0 本</span></div>
 <table class="books">
-    <tr>
-      <td class="cover"><a href="books/the-time-machine.azw3" download><img src="covers/time.jpg" alt="时间机器"></a></td>
-      <td class="info">
-        <p class="title"><a href="books/the-time-machine.azw3" download>时间机器</a></p>
-        <p class="author">H. G. Wells · 532 KB</p>
-      </td>
-      <td class="action"><a class="download" href="books/the-time-machine.azw3" download>下载</a></td>
-    </tr>
-    <tr>
-      <td class="cover"><a href="books/the-hound-of-the-baskervilles.azw3" download><img src="covers/hound.jpg" alt="巴斯克维尔猎犬"></a></td>
-      <td class="info">
-        <p class="title"><a href="books/the-hound-of-the-baskervilles.azw3" download>巴斯克维尔猎犬</a></p>
-        <p class="author">Arthur Conan Doyle · 552 KB</p>
-      </td>
-      <td class="action"><a class="download" href="books/the-hound-of-the-baskervilles.azw3" download>下载</a></td>
-    </tr>
-    <tr>
-      <td class="cover"><a href="books/the-adventures-of-sherlock-holmes.azw3" download><img src="covers/sherlock.jpg" alt="福尔摩斯探案集"></a></td>
-      <td class="info">
-        <p class="title"><a href="books/the-adventures-of-sherlock-holmes.azw3" download>福尔摩斯探案集</a></p>
-        <p class="author">Arthur Conan Doyle · 824 KB</p>
-      </td>
-      <td class="action"><a class="download" href="books/the-adventures-of-sherlock-holmes.azw3" download>下载</a></td>
-    </tr>
-    <tr>
-      <td class="cover"><a href="books/pride-and-prejudice.azw3" download><img src="covers/pride.jpg" alt="傲慢与偏见"></a></td>
-      <td class="info">
-        <p class="title"><a href="books/pride-and-prejudice.azw3" download>傲慢与偏见</a></p>
-        <p class="author">Jane Austen · 951 KB</p>
-      </td>
-      <td class="action"><a class="download" href="books/pride-and-prejudice.azw3" download>下载</a></td>
-    </tr>
-    <tr>
-      <td class="cover"><a href="books/frankenstein.azw3" download><img src="covers/frankenstein.jpg" alt="弗兰肯斯坦"></a></td>
-      <td class="info">
-        <p class="title"><a href="books/frankenstein.azw3" download>弗兰肯斯坦</a></p>
-        <p class="author">Mary Shelley · 739 KB</p>
-      </td>
-      <td class="action"><a class="download" href="books/frankenstein.azw3" download>下载</a></td>
-    </tr>
-</table>
+</table><p class="empty">还没有书。把 AZW3 / PDF / TXT 放进 books/，在 books.json 里添加书目，然后运行 pnpm build。</p>
 </div>
 </body>
 </html>

@@ -6,7 +6,7 @@
 
 > 与 Amazon 无关。Kindle 是 Amazon 的商标，本项目只是一个个人阅读辅助工具。
 
-![screenshot](screenshot.png)
+仓库默认是空书库；`books/` 和 `covers/` 初始为空，添加第一本书后运行 `pnpm build`。
 
 ## 需要编译吗？
 
@@ -48,9 +48,7 @@ npm install -g pnpm
 ├── package.json
 ├── pnpm-lock.yaml
 ├── .github/workflows/pages.yml   # GitHub Pages 自动构建/部署
-├── screenshot.png
-├── LICENSE
-└── NOTICE.md
+└── LICENSE
 ```
 
 ## 本地预览
@@ -224,5 +222,4 @@ https://<用户名>.github.io/kindle-page/
 ## 许可
 
 - 代码：MIT，见 `LICENSE`
-- 示例书：来自 [Standard Ebooks](https://standardebooks.org/)，公版/CC0，见 `NOTICE.md`
-- 替换成自己的书时，请自行确认版权和分发许可
+- 仓库默认不带书；加入的书籍请自行确认版权和分发许可

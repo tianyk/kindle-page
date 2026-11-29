@@ -94,3 +94,11 @@ td.action {
   border-radius: 3px;
   white-space: nowrap;
 }
+.empty {
+  margin: 22px 0 0;
+  padding: 16px;
+  border: 1px solid #ddd;
+  color: #555;
+  font-size: 14px;
+  line-height: 1.6;
+}

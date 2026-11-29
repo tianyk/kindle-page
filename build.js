@@ -79,6 +79,15 @@ function build() {
     );
   }
 
+  const emptyState =
+    books.length === 0
+      ? '<p class="empty">还没有书。把 AZW3 / PDF / TXT 放进 books/，在 books.json 里添加书目，然后运行 pnpm build。</p>'
+      : "";
+  const basicContent =
+    books.length === 0
+      ? "<p>还没有书。</p>"
+      : `<ul>${basicRows.join("\n")}</ul>`;
+
   const page = `<!doctype html>
 <html lang="zh-CN">
 <head>
@@ -92,7 +101,7 @@ function build() {
 <div class="wrap">
 <div class="header"><h1>书库</h1><span class="count">${books.length} 本</span></div>
 <table class="books">${rows.join("")}
-</table>
+</table>${emptyState}
 </div>
 </body>
 </html>
@@ -109,7 +118,7 @@ function build() {
 <body>
 <h1>书库</h1>
 <p>如果上面的页面显示不正常，可以用这个纯文字版本。</p>
-<ul>${basicRows.join("\n")}</ul>
+${basicContent}
 </body>
 </html>
 `;
