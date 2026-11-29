@@ -26,10 +26,13 @@ books.json + books/（可含 EPUB）+ covers/ + styles.css
 - 读取 `books.json`、`styles.css`。
 - 校验每本书的源文件存在，扩展名属于 EPUB/MOBI/AZW/AZW3/PDF/TXT。
 - 只渲染已经存在的最终文件；EPUB 未转换时跳过并显示“待转换”。
-- 生成两个文件：
-  - `index.html`：带封面的列表
+- 按书名拼音排序（`Intl.Collator("zh-Hans-CN")`）。
+- 生成：
+  - `index.html`：全部图书
+  - `tag-*.html`：按标签预生成的静态分类页
   - `basic.html`：纯文字兜底页
 - 输出到项目根目录。
+- 过滤不使用 JS，靠静态链接，保证老 Kindle 浏览器可用。
 
 ### `styles.css`
 
@@ -52,7 +55,7 @@ books.json + books/（可含 EPUB）+ covers/ + styles.css
 
 ### 数据文件
 
-- `books.json`：页面展示用的最小字段：`title`、`author`、`file`、`cover`。
+- `books.json`：页面展示用的最小字段：`title`、`author`、`file`、`cover`、`tags`。
 - `conversion.json`（本地/CI 缓存）：记录源文件 SHA1 -> AZW3，避免重复转换；被 `.gitignore` 忽略。
 - `books/`：源文件或成品；文件名必须和 `books.json` 的 `file` 一致。
 - `covers/`：封面，文件名必须和 `books.json` 的 `cover` 一致。

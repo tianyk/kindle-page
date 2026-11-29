@@ -40,6 +40,13 @@
 - 云端转换的前提是书在仓库里；push 到 public 仓库前必须确认公开分发权。
 - `pnpm build` 会跳过尚未转换的条目，页面上显示“待转换”；转换完成后刷新即可。
 
+## 排序与标签
+
+- 默认按**书名拼音**排序（`Intl.Collator("zh-Hans-CN")`）。
+- 顶部过滤：全部 / 小说 / 技术 / AI·数据 / 网络 / 系统 / 数据库 / 科普·人文 / 传记。
+- 过滤不是 JS，而是构建时生成静态页：`index.html`、`tag-fiction.html`、`tag-tech.html` 等，Kindle 浏览器直接点链接即可。
+- 每本书可以属于多个分类，所以各分类数量会有重叠。
+
 ## 环境要求
 
 - Node.js 18 或更高版本
@@ -66,7 +73,8 @@ npm install -g pnpm
 ├── build.js                      # 生成 index.html / basic.html
 ├── server.js                     # 本地 Wi-Fi 服务器
 ├── styles.css                    # 页面样式（构建时内联）
-├── index.html                    # 生成后的图书列表
+├── index.html                    # 全部图书
+├── tag-*.html                    # 各分类页（构建生成）
 ├── basic.html                    # 纯文字兜底页
 ├── scripts/
 │   ├── check.js                  # 数据/仓库卫生检查
@@ -175,7 +183,7 @@ push main
   → 如果有 EPUB/MOBI/AZW：安装 Calibre + pnpm convert --require
   → pnpm check（REQUIRE_CONVERTED=1）
   → pnpm build
-  → 上传 index.html / basic.html / books / covers
+  → 上传 index.html / tag-*.html / basic.html / books / covers
   → 部署到 GitHub Pages
 ```
 

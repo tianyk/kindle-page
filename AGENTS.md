@@ -33,6 +33,7 @@
    - 封面 160×240 JPEG 左右；页面显示 80×120。
    - 下载文件名用 ASCII fallback + `filename*=UTF-8''`；书名可以用中文。
    - 页面最终只链接 AZW3 / PDF / TXT；EPUB/MOBI/AZW 可以作为 `books.json` 的源文件，但必须由 `pnpm convert` 或 Actions 转成 AZW3 后才显示。
+   - 顶部过滤用预生成的 `tag-*.html`，不要用 JS/查询参数；按书名拼音排序。
    - 不要添加自动刷新、弹窗、外链字体、分析脚本。
 
 5. **技术栈固定。**
@@ -100,6 +101,7 @@ pnpm check:converted
 ├── package.json
 ├── pnpm-lock.yaml
 ├── index.html
+├── tag-*.html
 ├── basic.html
 ├── robots.txt
 ├── .nojekyll
@@ -124,6 +126,7 @@ pnpm check:converted
 - `file` 相对于 `books/`；可以是 EPUB/MOBI/AZW 源文件，也可以是 AZW3/PDF/TXT 成品。
 - `output` 可选；源文件需要转换时默认同基名 `.azw3`；给 PDF/TXT 设置 `output` 可强制转成 AZW3。
 - `cover` 相对于 `covers/`；缺失时页面用文字占位，但 `pnpm check` 会警告。
+- `tags` 可选数组；用于顶部静态分类过滤，例如 `["技术","网络"]`。
 - 文件名建议 `书名 - 作者.扩展名`；中文书名可以，但下载头必须有 ASCII fallback。
 - `conversion.json` 记录源文件 SHA1 -> AZW3，避免重复转换；被 `.gitignore` 忽略，由本地/CI 缓存维护。
 

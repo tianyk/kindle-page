@@ -53,7 +53,7 @@ push main
   → pnpm convert --require
   → REQUIRE_CONVERTED=1 pnpm check
   → pnpm build
-  → 上传 index.html / basic.html / books / covers
+  → 上传 index.html / tag-*.html / basic.html / books / covers
   → 部署 GitHub Pages
 ```
 

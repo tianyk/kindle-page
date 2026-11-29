@@ -75,6 +75,25 @@ function checkBooks(books) {
 
     checkBasename(book.file, `${prefix}.file`);
     checkBasename(book.cover, `${prefix}.cover`);
+    if (book.tags !== undefined) {
+      if (!Array.isArray(book.tags)) {
+        fail(`${prefix}.tags must be an array`);
+      } else {
+        const seenTags = new Set();
+        for (const tag of book.tags) {
+          if (typeof tag !== "string" || !tag.trim()) {
+            fail(`${prefix}.tags contains an empty/non-string tag`);
+          } else if (seenTags.has(tag)) {
+            warn(`${prefix}.tags duplicated: ${tag}`);
+          } else {
+            seenTags.add(tag);
+          }
+        }
+        if (!book.tags.length) warn(`${prefix}.tags is empty`);
+      }
+    } else {
+      warn(`${prefix}.tags is missing`);
+    }
     if (book.output !== undefined) {
       checkBasename(book.output, `${prefix}.output`);
       if (path.extname(book.output).toLowerCase() !== ".azw3") {

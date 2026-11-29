@@ -58,6 +58,8 @@ git diff --cached --stat
 - `books.json` 条目数和 `books/` 文件数一致
 - 没有重复书名/重复输出
 - 封面存在，文件名和 `books.json` 一致
+- 每本书有 `tags`，且没有重复标签
+- 构建后 `index.html` + `tag-*.html` 数量正确，分类页数量不为空
 - 没有 token、密码、Kindle 序列号
 - **已确认书库内容的公开分发权**（public 仓库 + Pages 是公开的）
 

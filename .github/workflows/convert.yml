@@ -72,4 +72,5 @@ jobs:
             conversion.json
             index.html
             basic.html
+            tag-*.html
           retention-days: 7
