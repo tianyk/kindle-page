@@ -188,7 +188,7 @@ ebook-convert "input.epub" "output.azw3" \
 - `kindle_pw3` 适合 300ppi 的 Paperwhite；比通用 `kindle` 保留更多图像细节。
 - 多作者用 `&` 分隔；中文书名/作者可以直接传。
 - 大书（如 100MB+ 合集）转换慢；失败就保留原 EPUB，不要强行处理。
-- **PDF/TXT 默认保持原格式**（Kindle 原生支持）。技术 PDF 转 AZW3 容易破坏排版；如确需统一成 AZW3，单独处理并检查。
+- **PDF/TXT 默认保持原格式**（Kindle 原生支持）。技术 PDF 转 AZW3 容易破坏排版；如确需统一成 AZW3，在 `books.json` 里给该书加 `"output": "xxx.azw3"`，脚本会把它当转换目标。
 - 云端转换的前提是书在仓库里；个人版权书请用 private repo，不要放 public 仓库。
 
 ### Calibre 版本与系统

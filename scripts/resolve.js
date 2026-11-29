@@ -19,6 +19,10 @@ function resolveEntry(entry, booksDir) {
   const extension = path.extname(source).toLowerCase();
   const supported = CONVERTIBLE.has(extension) || FINAL.has(extension);
   const output = entry.output || outputName(source);
+  const outputExtension = path.extname(output).toLowerCase();
+  const needsConversion =
+    CONVERTIBLE.has(extension) ||
+    (outputExtension === ".azw3" && extension !== ".azw3");
   const sourcePath = path.join(booksDir, source);
   const outputPath = path.join(booksDir, output);
   const sourceExists = fs.existsSync(sourcePath);
@@ -30,7 +34,7 @@ function resolveEntry(entry, booksDir) {
     source,
     extension,
     supported,
-    needsConversion: CONVERTIBLE.has(extension),
+    needsConversion,
     output,
     sourcePath,
     outputPath,
