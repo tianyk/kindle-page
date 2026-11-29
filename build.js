@@ -3,6 +3,7 @@
 
 const fs = require("fs");
 const path = require("path");
+const { resolveEntry } = require("./scripts/resolve");
 
 const ROOT = process.env.LIBRARY_DIR
   ? path.resolve(process.env.LIBRARY_DIR)
@@ -10,9 +11,6 @@ const ROOT = process.env.LIBRARY_DIR
 const STYLES = path.join(__dirname, "styles.css");
 const BOOKS_DIR = path.join(ROOT, "books");
 const COVERS_DIR = path.join(ROOT, "covers");
-
-// Kindle 原生支持的 sideload 格式。EPUB 需要先转成 AZW3。
-const SUPPORTED_EXTENSIONS = new Set([".azw3", ".mobi", ".pdf", ".txt"]);
 
 function escapeHtml(value) {
   return String(value)
@@ -36,26 +34,32 @@ function build() {
   );
   const css = fs.readFileSync(STYLES, "utf8");
 
+  const rendered = [];
+  const pending = [];
   const rows = [];
   const basicRows = [];
 
   for (const book of books) {
-    const bookPath = path.join(BOOKS_DIR, book.file);
+    const resolved = resolveEntry(book, BOOKS_DIR);
 
-    if (!fs.existsSync(bookPath)) {
-      throw new Error(`Missing book file: ${book.file}`);
-    }
-
-    const extension = path.extname(book.file).toLowerCase();
-    if (!SUPPORTED_EXTENSIONS.has(extension)) {
+    if (!resolved.supported) {
       throw new Error(
-        `Unsupported format ${extension} for ${book.file}. ` +
-          "Kindle needs AZW3/MOBI/PDF/TXT."
+        `Unsupported format ${resolved.extension} for ${book.file}. ` +
+          "Use EPUB/MOBI/AZW/AZW3/PDF/TXT."
       );
     }
 
-    const size = humanSize(fs.statSync(bookPath).size);
-    const href = `books/${encodeURIComponent(book.file)}`;
+    if (!resolved.sourceExists) {
+      throw new Error(`Missing book source: ${book.file}`);
+    }
+
+    if (!resolved.available) {
+      pending.push(book);
+      continue;
+    }
+
+    const size = humanSize(fs.statSync(resolved.outputPath).size);
+    const href = `books/${encodeURIComponent(resolved.output)}`;
     const coverPath = path.join(COVERS_DIR, book.cover);
 
     const cover = fs.existsSync(coverPath)
@@ -80,15 +84,19 @@ function build() {
       `<li><a href="${href}" download>${escapeHtml(book.title)}</a> — ` +
         `${escapeHtml(book.author)} · ${size}</li>`
     );
+    rendered.push(book);
   }
 
+  const pendingNote = pending.length ? ` · ${pending.length} 待转换` : "";
   const emptyState =
-    books.length === 0
-      ? '<p class="empty">还没有书。把 AZW3 / PDF / TXT 放进 books/，在 books.json 里添加书目，然后运行 pnpm build。</p>'
+    rendered.length === 0
+      ? pending.length
+        ? `<p class="empty">有 ${pending.length} 本书待转换。运行 pnpm convert，或让 GitHub Actions 转换后再刷新。</p>`
+        : '<p class="empty">还没有书。把 EPUB / AZW3 / PDF / TXT 放进 books/，在 books.json 里添加书目，然后运行 pnpm build。</p>'
       : "";
   const basicContent =
-    books.length === 0
-      ? "<p>还没有书。</p>"
+    rendered.length === 0
+      ? "<p>还没有可下载的书。</p>"
       : `<ul>${basicRows.join("\n")}</ul>`;
 
   const page = `<!doctype html>
@@ -102,7 +110,7 @@ function build() {
 </head>
 <body>
 <div class="wrap">
-<div class="header"><h1>书库</h1><span class="count">${books.length} 本</span></div>
+<div class="header"><h1>书库</h1><span class="count">${rendered.length} 本${pendingNote}</span></div>
 <table class="books">${rows.join("")}
 </table>${emptyState}
 </div>
@@ -130,8 +138,13 @@ ${basicContent}
   fs.writeFileSync(path.join(ROOT, "basic.html"), basicPage, "utf8");
 
   console.log(
-    `Built index.html and basic.html with ${books.length} books in ${ROOT}`
+    `Built index.html and basic.html with ${rendered.length}/${books.length} books in ${ROOT}`
   );
+  if (pending.length) {
+    console.warn(
+      `Pending conversion: ${pending.map((book) => book.file).join(", ")}`
+    );
+  }
 }
 
 try {

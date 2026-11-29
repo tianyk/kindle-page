@@ -8,7 +8,10 @@
     "build": "node build.js",
     "start": "node server.js",
     "serve": "node server.js",
-    "check": "node scripts/check.js"
+    "check": "node scripts/check.js",
+    "check:converted": "node scripts/check.js --require-converted",
+    "convert": "node scripts/convert.js",
+    "convert:check": "node scripts/convert.js --check"
   },
   "engines": {
     "node": ">=18"

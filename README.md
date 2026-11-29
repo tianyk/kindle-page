@@ -28,6 +28,18 @@
 
 输出的就是普通 HTML/CSS，GitHub Pages 直接托管，不需要 Node 运行时。Node 代码本身也不需要编译。
 
+## 转换策略：本地整理，云端转换
+
+- 本地只负责重命名、整理、去重；**默认不转换**。
+- `books.json` 的 `file` 可以是 EPUB/MOBI/AZW 源文件，也可以是 AZW3/PDF/TXT 成品。
+- 本地可选运行 `pnpm convert`（需要 Calibre）；不跑就交给 GitHub Actions。
+- GitHub Actions 在构建前检查是否有 EPUB/MOBI/AZW：
+  - 有，就安装 Calibre 并转成 AZW3
+  - 已有对应 AZW3 的，跳过，避免重复转换
+  - 用 `conversion.json` 记录源文件 SHA1，源文件变化才重转
+- 云端转换的前提是书在仓库里；**个人版权书请用 private repo，不要放 public 仓库**。
+- `pnpm build` 会跳过尚未转换的条目，页面上显示“待转换”；转换完成后刷新即可。
+
 ## 环境要求
 
 - Node.js 18 或更高版本
@@ -55,7 +67,10 @@ npm install -g pnpm
 ├── styles.css                    # 页面样式（构建时内联）
 ├── index.html                    # 生成后的图书列表
 ├── basic.html                    # 纯文字兜底页
-├── scripts/check.js              # 数据/仓库卫生检查
+├── scripts/
+│   ├── check.js                  # 数据/仓库卫生检查
+│   ├── resolve.js                # 源文件 -> AZW3 解析
+│   └── convert.js                # EPUB/MOBI/AZW -> AZW3
 ├── docs/                         # 架构、部署、书库、维护、隐私
 ├── package.json
 ├── pnpm-lock.yaml
@@ -72,6 +87,9 @@ cd kindle-page
 pnpm install --frozen-lockfile
 pnpm check
 pnpm start
+
+# 可选：本地转换
+pnpm convert
 ```
 
 电脑打开：
@@ -113,8 +131,12 @@ PORT=8001 pnpm start
 然后通过 `LIBRARY_DIR` 让同一套工具构建/预览私密书库：
 
 ```bash
+LIBRARY_DIR="$HOME/Documents/Books/Kindle" pnpm check
 LIBRARY_DIR="$HOME/Documents/Books/Kindle" pnpm build
 LIBRARY_DIR="$HOME/Documents/Books/Kindle" pnpm start
+
+# 可选：本地转换；不跑则交给 GitHub Actions
+LIBRARY_DIR="$HOME/Documents/Books/Kindle" pnpm convert
 ```
 
 `LIBRARY_DIR` 里需要有 `books/`、`covers/`、`books.json`；`pnpm build` 会把 `index.html` / `basic.html` 写进该目录，`pnpm start` 也会服务该目录。
@@ -133,34 +155,40 @@ pnpm build
 
 ## 添加书籍
 
-1. 把书放进 `books/`，文件名用英文或拼音，例如 `my-book.azw3`。
-2. 封面放进 `covers/`，建议 160×240 的 JPEG，例如 `my-book.jpg`。
-3. 在 `books.json` 里加一条：
+1. 把书放进 `books/`，可以使用 EPUB/MOBI/AZW/AZW3/PDF/TXT；文件名建议 `书名 - 作者.扩展名`。
+2. 封面放进 `covers/`，建议 160×240 的 JPEG。
+3. 在 `books.json` 里加一条（`file` 可以指向 EPUB 源文件）：
 
 ```json
 {
   "title": "中文书名",
   "author": "作者",
-  "file": "my-book.azw3",
+  "file": "my-book.epub",
   "cover": "my-book.jpg"
 }
 ```
 
-4. 重新生成页面：
+4. 检查并生成页面：
 
 ```bash
+pnpm check
 pnpm build
 ```
 
-5. 刷新 Kindle 上的页面。
-
-EPUB 需要先转成 AZW3，例如用 Calibre：
+5. 可选：
 
 ```bash
-ebook-convert book.epub book.azw3
+# 本地转 AZW3；不跑就交给 GitHub Actions
+pnpm convert
 ```
 
+6. 刷新 Kindle 上的页面。
+
+`pnpm build` 会跳过未转换的 EPUB/MOBI/AZW，并显示“待转换”。云端 Action 转换后会包含在页面里。
+
 ## 部署到 GitHub Pages：推荐用 GitHub Actions
+
+> **注意：** GitHub Actions 转换的前提是书在仓库里。个人版权书不要放 public 仓库；需要云端转换时用 private repo，或只把公版书放公开仓库。公开 Pages 站点是人人可访问的。
 
 项目已经带了 `.github/workflows/pages.yml`，使用 pnpm 构建并部署。流程是：
 
@@ -169,10 +197,14 @@ push main
   → checkout
   → 安装 pnpm 11.8.0 + Node 22
   → pnpm install --frozen-lockfile
+  → 如果有 EPUB/MOBI/AZW：安装 Calibre + pnpm convert --require
+  → pnpm check（REQUIRE_CONVERTED=1）
   → pnpm build
   → 上传 index.html / basic.html / books / covers
   → 部署到 GitHub Pages
 ```
+
+已有 AZW3 会跳过；`conversion.json` + Actions cache 避免重复转换。
 
 ### 步骤
 

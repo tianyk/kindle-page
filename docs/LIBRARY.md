@@ -67,10 +67,12 @@ C++ Primer 中文版（第5版） - Stanley B. Lippman 等.azw3
 {
   "title": "书名",
   "author": "作者",
-  "file": "书名 - 作者.azw3",
+  "file": "书名 - 作者.epub",
   "cover": "cover.jpg"
 }
 ```
+
+`file` 可以是 EPUB/MOBI/AZW 源文件，也可以是 AZW3/PDF/TXT 成品。源文件需要转换时，默认输出同基名 `.azw3`；也可以用可选字段 `output` 指定最终文件名。
 
 `manifest.json` 额外保留：
 
@@ -142,9 +144,35 @@ zip -Xr9D "/tmp/书名.epub" . -x 'mimetype' -x '.*' -x '*/.*'
 - 如果 `documents` 为空但 Kindle 书库有书，可能只是**云端条目**；国区云端已关闭，无法下载。
 - 同一本书如果 iCloud/iBooks 已有更好的版本，去重时优先保留元数据/封面完整的一版。
 
-## EPUB → AZW3：为什么用 Calibre
+## EPUB → AZW3：本地可选，云端默认
 
-Kindle 原生不读 EPUB。当前流程用 Calibre 的 `ebook-convert` 在**本地**转换：
+Kindle 原生不读 EPUB。当前策略：
+
+- **本地默认不转换**，只做重命名/整理/去重。
+- 想本地转：`pnpm convert`（需要 Calibre）。
+- 不转：交给 GitHub Actions；`pages.yml` / `ci.yml` 会在构建前安装 Calibre 并转换。
+- `pnpm build` 会跳过未转换的 EPUB，并在页面显示“待转换”。
+
+转换脚本：
+
+```bash
+# 本地
+pnpm convert
+pnpm convert:check
+
+# 私密库
+LIBRARY_DIR="$HOME/Documents/Books/Kindle" pnpm convert
+```
+
+脚本行为：
+
+- 如果 `books/<output>` 已存在，且 `conversion.json` 记录的源文件 SHA1 一致，跳过。
+- 如果 AZW3 已存在但没有记录，补写记录并跳过。
+- `--force` 强制重转。
+- 源文件变化（SHA1 不同）才重转。
+- 云端 Actions 用 `actions/cache` 缓存 `books/*.azw3` + `conversion.json`，新书只转新增/变化。
+
+底层仍是 Calibre：
 
 ```bash
 ebook-convert "input.epub" "output.azw3" \
@@ -159,11 +187,9 @@ ebook-convert "input.epub" "output.azw3" \
 
 - `kindle_pw3` 适合 300ppi 的 Paperwhite；比通用 `kindle` 保留更多图像细节。
 - 多作者用 `&` 分隔；中文书名/作者可以直接传。
-- 转换后检查：
-  ```bash
-  ebook-meta "output.azw3"
-  ```
-- 大书（如 100MB+ 合集）转换慢，设置较长超时；失败就保留原 EPUB，不要强行处理。
+- 大书（如 100MB+ 合集）转换慢；失败就保留原 EPUB，不要强行处理。
+- **PDF/TXT 默认保持原格式**（Kindle 原生支持）。技术 PDF 转 AZW3 容易破坏排版；如确需统一成 AZW3，单独处理并检查。
+- 云端转换的前提是书在仓库里；个人版权书请用 private repo，不要放 public 仓库。
 
 ### Calibre 版本与系统
 

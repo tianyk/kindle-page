@@ -3,6 +3,7 @@
 
 const fs = require("fs");
 const path = require("path");
+const { resolveEntry } = require("./resolve");
 
 const PROJECT_ROOT = path.resolve(__dirname, "..");
 const PUBLIC_MODE = !process.env.LIBRARY_DIR;
@@ -11,7 +12,9 @@ const BOOKS_DIR = path.join(ROOT, "books");
 const COVERS_DIR = path.join(ROOT, "covers");
 const BOOKS_JSON = path.join(ROOT, "books.json");
 const MANIFEST_JSON = path.join(ROOT, "manifest.json");
-const SUPPORTED = new Set([".azw3", ".mobi", ".pdf", ".txt"]);
+const REQUIRE_CONVERTED =
+  process.env.REQUIRE_CONVERTED === "1" ||
+  process.argv.includes("--require-converted");
 
 const errors = [];
 const warnings = [];
@@ -22,6 +25,7 @@ function fail(message) {
 function warn(message) {
   warnings.push(message);
 }
+
 function readJson(file, label) {
   if (!fs.existsSync(file)) {
     fail(`${label} not found: ${file}`);
@@ -34,6 +38,7 @@ function readJson(file, label) {
     return null;
   }
 }
+
 function checkBasename(value, label) {
   if (typeof value !== "string" || !value.trim()) {
     fail(`${label} is missing`);
@@ -52,7 +57,9 @@ function checkBooks(books, source) {
     fail(`${source} must be an array`);
     return;
   }
-  const seenFiles = new Set();
+
+  const seenSources = new Set();
+  const seenOutputs = new Set();
   const seenTitles = new Set();
 
   books.forEach((book, index) => {
@@ -61,35 +68,66 @@ function checkBooks(books, source) {
       fail(`${prefix} must be an object`);
       return;
     }
+
     for (const key of ["title", "author", "file", "cover"]) {
       if (typeof book[key] !== "string" || !book[key].trim()) {
         fail(`${prefix}.${key} is missing`);
       }
     }
     if (typeof book.file !== "string") return;
+
     checkBasename(book.file, `${prefix}.file`);
     checkBasename(book.cover, `${prefix}.cover`);
-
-    const ext = path.extname(book.file).toLowerCase();
-    if (!SUPPORTED.has(ext)) {
-      fail(`${prefix}.file has unsupported extension: ${ext || "(none)"}`);
+    if (book.output !== undefined) {
+      checkBasename(book.output, `${prefix}.output`);
+      if (path.extname(book.output).toLowerCase() !== ".azw3") {
+        fail(`${prefix}.output must end with .azw3`);
+      }
     }
-    if (seenFiles.has(book.file)) {
+
+    const resolved = resolveEntry(book, BOOKS_DIR);
+    if (!resolved.supported) {
+      fail(
+        `${prefix}.file has unsupported extension: ${resolved.extension || "(none)"}`
+      );
+    }
+    if (!resolved.sourceExists) {
+      fail(`${prefix}.file does not exist: books/${book.file}`);
+    }
+    if (seenSources.has(book.file)) {
       fail(`${prefix}.file is duplicated: ${book.file}`);
     }
-    seenFiles.add(book.file);
+    seenSources.add(book.file);
+
+    if (seenOutputs.has(resolved.output)) {
+      fail(`${prefix} output is duplicated: ${resolved.output}`);
+    }
+    seenOutputs.add(resolved.output);
+
     if (book.title && seenTitles.has(book.title)) {
       warn(`${prefix}.title is duplicated: ${book.title}`);
     }
     if (book.title) seenTitles.add(book.title);
 
-    const bookPath = path.join(BOOKS_DIR, book.file);
-    if (!fs.existsSync(bookPath)) {
-      fail(`${prefix}.file does not exist: books/${book.file}`);
-    }
-    const coverPath = path.join(COVERS_DIR, book.cover);
-    if (!fs.existsSync(coverPath)) {
+    if (!fs.existsSync(path.join(COVERS_DIR, book.cover))) {
       warn(`${prefix}.cover does not exist: covers/${book.cover}`);
+    }
+
+    if (!resolved.needsConversion) {
+      if (!resolved.outputExists) {
+        fail(`${prefix} final file does not exist: books/${resolved.output}`);
+      }
+      return;
+    }
+
+    if (!resolved.outputExists) {
+      const message = `${prefix} is pending conversion: books/${book.file} -> books/${resolved.output}`;
+      if (REQUIRE_CONVERTED) fail(message);
+      else warn(message);
+    } else if (resolved.outputMtime < resolved.sourceMtime) {
+      const message = `${prefix} conversion may be stale: books/${resolved.output}`;
+      if (REQUIRE_CONVERTED) fail(message);
+      else warn(message);
     }
   });
 }
@@ -100,9 +138,7 @@ function checkPublicTree() {
       fail(`missing directory: ${path.relative(PROJECT_ROOT, dir)}`);
       continue;
     }
-    const files = fs
-      .readdirSync(dir)
-      .filter((name) => name !== ".gitkeep");
+    const files = fs.readdirSync(dir).filter((name) => name !== ".gitkeep");
     if (files.length) {
       fail(
         `public repo must not contain book/cover files: ${path.relative(

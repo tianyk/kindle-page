@@ -2,5 +2,7 @@
 node_modules/
 _site/
 library/
+conversion.json
+manifest.json
 npm-debug.log*
 .env

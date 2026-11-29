@@ -14,6 +14,13 @@ pnpm install --frozen-lockfile
 pnpm check
 pnpm build
 git diff --exit-code
+
+# 有 EPUB/MOBI/AZW 时，二选一：
+pnpm convert          # 本地转换
+# 或交给 GitHub Actions（pages.yml / ci.yml）
+
+# 转换后确认：
+pnpm check:converted
 ```
 
 然后本地验证：
@@ -104,15 +111,24 @@ push 后：
 - `books.json` 的 `file` 和 `books/` 文件名不一致。
 - 检查空格、全角/半角、扩展名大小写。
 
-### 3. `Unsupported format .epub`
+### 3. 页面显示“待转换” / `pending conversion`
 
-- Kindle 不读 EPUB；先本地 `ebook-convert` 转 AZW3。
-- 不要把 EPUB 加进 `books.json`。
+- `books.json` 里的源文件是 EPUB/MOBI/AZW，但还没有对应 AZW3。
+- 本地：`pnpm convert`；云端：push 后由 Actions 转换。
+- 转换后 `pnpm build`，刷新页面。
+- 检查 `conversion.json` 是否记录了源文件 SHA1；`--force` 可强制重转。
+
+### 3.1 `Calibre not found`
+
+- 本地转换需要 `ebook-convert`，或设置 `CALIBRE_BIN`。
+- GitHub Actions 需要安装 Calibre；`pages.yml` / `ci.yml` 已处理。
+- 只做 build 不需要 Calibre；只有存在待转换源文件时才需要。
 
 ### 4. GitHub Actions `git diff --exit-code` 失败
 
 - `index.html` / `basic.html` 不是最新生成物。
 - 本地 `pnpm build`，提交生成文件。
+- 有可转换源文件时 CI 会跳过 diff，因为云端转换后的页面不写回仓库；这是预期行为。
 
 ### 5. 页面在 Kindle 上空白/错位
 

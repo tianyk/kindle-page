@@ -7,7 +7,10 @@
 ## 数据流
 
 ```text
-books.json + books/ + covers/ + styles.css
+books.json + books/（可含 EPUB）+ covers/ + styles.css
+        │
+        ├── scripts/convert.js（本地可选 / Actions 默认）
+        │       └──> books/*.azw3 + conversion.json
         │
         ├── build.js ──> index.html / basic.html
         │
@@ -52,7 +55,8 @@ books.json + books/ + covers/ + styles.css
 
 - `books.json`：页面展示用的最小字段：`title`、`author`、`file`、`cover`。
 - `manifest.json`（仅私密书库）：来源、格式、大小、备注、原文件名，方便回溯。
-- `books/`：实际电子书，文件名必须和 `books.json` 的 `file` 一致。
+- `conversion.json`（私密库/CI 缓存）：记录源文件 SHA1 -> AZW3，避免重复转换；不提交到公开仓库。
+- `books/`：源文件或成品；文件名必须和 `books.json` 的 `file` 一致。
 - `covers/`：封面，文件名必须和 `books.json` 的 `cover` 一致。
 
 ## 为什么不用数据库
@@ -61,20 +65,33 @@ books.json + books/ + covers/ + styles.css
 - 静态构建、零运行时依赖，AI 维护成本低。
 - 私密书库不进公开仓库，JSON 也方便本地备份。
 
-## 为什么不把转换放进 GitHub Actions
+## 转换放在哪：本地可选，云端默认
 
-技术上可以：在 Ubuntu runner 上 `apt-get install calibre`，再跑 `ebook-convert`。但不适合当前项目：
+现在采用**双通道**：
 
-1. **版权/隐私**：个人书是版权内容，不应上传到公开仓库或公开 Actions。
-2. **仓库体积**：书籍和转换产物会迅速把仓库撑大；GitHub Pages 有 1GB 限制。
-3. **构建时间**：Calibre 安装 + 大书转换很慢，Pages 部署不该承担这个成本。
-4. **私密书库在仓库外**：Actions 看不到本地 `LIBRARY_DIR`。
+- **本地**：只负责重命名、整理、去重；`pnpm convert` 是可选口子，不强制。
+- **GitHub Actions**：`pages.yml` / `ci.yml` 在构建前检查 EPUB/MOBI/AZW，安装 Calibre 并转换。
+- **避免重复**：
+  - `books/<output>` 已存在时跳过；
+  - `conversion.json` 记录源文件 SHA1，源文件没变就跳过；
+  - Actions 用 `actions/cache` 缓存 `books/*.azw3` + `conversion.json`，新书只转新增/变化的。
 
-因此：
+流程：
 
-- **公开仓库**：只构建 HTML，不转换书。
-- **本地/私密书库**：本地 Calibre 转换，结果放在仓库外。
-- **未来**：如果要做公开公版书演示，可以单独加一个“公版书转换”工作流，但不要和私人书库混在一起。
+```text
+books.json + books/（含 EPUB）
+  → pnpm convert（本地或 Actions）
+  → books/*.azw3
+  → pnpm build
+  → index.html / basic.html
+```
+
+注意：
+
+- 云端转换的前提是**书在仓库里**。当前公开仓库是空书库；个人版权书应放在 private repo/private 工作流，不要放 public 仓库。
+- 公开仓库没有 EPUB 时，Actions 不安装 Calibre，部署仍然很轻。
+- Calibre 安装/转换慢，所以只在检测到 EPUB/MOBI/AZW 时执行。
+- 本地 `pnpm build` 会跳过未转换条目并显示“待转换”；云端转换后页面才完整。
 
 ## 公开站与私密站
 

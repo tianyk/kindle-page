@@ -57,12 +57,34 @@ pnpm check
 pnpm build
 pnpm start
 
+# 可选：本地转换（默认不转，交给 GitHub Actions）
+pnpm convert
+pnpm convert:check
+
 # 私密书库
+LIBRARY_DIR="$HOME/Documents/Books/Kindle" pnpm check
 LIBRARY_DIR="$HOME/Documents/Books/Kindle" pnpm build
 LIBRARY_DIR="$HOME/Documents/Books/Kindle" pnpm start
+LIBRARY_DIR="$HOME/Documents/Books/Kindle" pnpm convert
 ```
 
 端口：默认 `8000`，可用 `PORT=8001 pnpm start`。
+
+## 转换策略（重要）
+
+- **本地默认只做重命名、整理、去重**，不强制转换。
+- `books.json` 的 `file` 可以是 EPUB/MOBI/AZW 源文件；`output` 可选，默认同基名 `.azw3`。
+- `pnpm build` 会跳过尚未转换的条目，并在页面上显示“待转换”。
+- 本地可选运行 `pnpm convert`；需要 Calibre（`ebook-convert` 在 PATH 或 `CALIBRE_BIN`）。
+- GitHub Actions 会自动转换：
+  - `pages.yml` / `ci.yml` 在构建前安装 Calibre（仅当有 EPUB/MOBI/AZW）
+  - 运行 `pnpm convert --require`
+  - 用 `REQUIRE_CONVERTED=1 pnpm check` 确认全部转换完成
+- **避免重复转换**：
+  - 如果 `books/<output>` 已存在且 `conversion.json` 记录的源文件 SHA1 一致，跳过。
+  - 如果 AZW3 已存在但没有记录，视为已存在，补写记录并跳过（`--force` 可强制重转）。
+  - GitHub Actions 使用 `actions/cache` 缓存 `books/*.azw3` + `conversion.json`，新书只转新增/变化的。
+- 云端转换的前提：书在仓库里（建议 private repo）。**不要把个人版权书放进 public 仓库**；Actions 看得到仓库，但公众也看得到。
 
 ## 目录
 
@@ -76,7 +98,10 @@ LIBRARY_DIR="$HOME/Documents/Books/Kindle" pnpm start
 ├── books.json                # 公开空书库 / 私密书库由 LIBRARY_DIR 提供
 ├── books/                    # 公开仓库默认只有 .gitkeep
 ├── covers/                   # 公开仓库默认只有 .gitkeep
-├── scripts/check.js          # 数据与仓库卫生检查
+├── scripts/
+│   ├── check.js              # 数据与仓库卫生检查
+│   ├── resolve.js            # 源文件 -> 最终文件解析
+│   └── convert.js            # EPUB/MOBI/AZW -> AZW3（本地/CI）
 ├── docs/                     # 维护文档（架构/部署/书库/维护/隐私）
 └── .github/workflows/
     ├── pages.yml             # 构建并部署 GitHub Pages
@@ -98,10 +123,12 @@ LIBRARY_DIR="$HOME/Documents/Books/Kindle" pnpm start
 ]
 ```
 
-- `file` 相对于 `books/`，必须是 AZW3/MOBI/PDF/TXT。
+- `file` 相对于 `books/`；可以是 EPUB/MOBI/AZW 源文件，也可以是 AZW3/PDF/TXT 成品。
+- `output` 可选；源文件需要转换时默认同基名 `.azw3`。
 - `cover` 相对于 `covers/`；缺失时页面用文字占位，但 `pnpm check` 会警告。
 - 文件名建议 `书名 - 作者.扩展名`；中文书名可以，但下载头必须有 ASCII fallback。
 - `manifest.json` 只存在于私密书库，记录来源、备注、格式、大小；不要提交。
+- `conversion.json` 记录源文件 SHA1 -> AZW3，避免重复转换；私密库/CI 缓存使用，不要提交到公开仓库。
 
 ## 公开站与私密站
 
@@ -114,6 +141,7 @@ LIBRARY_DIR="$HOME/Documents/Books/Kindle" pnpm start
 
 - GitHub Pages Source 必须是 **GitHub Actions**。
 - 工作流：`.github/workflows/pages.yml`，使用 pnpm 11.8.0 + Node 22。
+- 工作流会在有 EPUB/MOBI/AZW 时安装 Calibre，转成 AZW3 后再 build/deploy；已有 AZW3 会跳过。
 - 不要提交 `CNAME`，除非用户明确要求自定义域名。
 - 如果 `Configure Pages` 报 `Resource not accessible by integration`，说明 Pages 未开启；`GITHUB_TOKEN` 不能创建 Pages 站点，必须让用户在 Settings → Pages 选择 GitHub Actions。
 - 详见 `docs/DEPLOYMENT.md`。
@@ -128,6 +156,9 @@ LIBRARY_DIR="$HOME/Documents/Books/Kindle" pnpm start
    pnpm check
    pnpm build
    git diff --exit-code
+   # 有 EPUB/MOBI/AZW 时：
+   pnpm convert
+   # 或让 GitHub Actions 处理
    ```
 5. 本地验证：
    ```bash

@@ -55,10 +55,17 @@ push main
   → pnpm 11.8.0
   → Node 22
   → pnpm install --frozen-lockfile
+  → 如果有 EPUB/MOBI/AZW：安装 Calibre
+  → pnpm convert --require
+  → REQUIRE_CONVERTED=1 pnpm check
   → pnpm build
   → 上传 index.html / basic.html / books / covers
   → 部署 GitHub Pages
 ```
+
+- 已有 AZW3 会跳过；`conversion.json` + Actions cache 避免重复转换。
+- 公开仓库空书库时不会安装 Calibre。
+- **个人版权书不要放 public 仓库**；云端转换只适合 private repo 或公版书。
 
 ### 第一次部署
 
@@ -98,10 +105,11 @@ Settings → Pages → Source → GitHub Actions
 
 如果不想用 Actions：
 
-1. 本地 `pnpm build`。
-2. 提交 `index.html`、`basic.html`、`books/`、`covers/`、`books.json`。
-3. **Settings → Pages → Source → Deploy from a branch**。
-4. Branch: `main`，Folder: `/(root)`。
+1. 如有 EPUB/MOBI/AZW，先本地 `pnpm convert`。
+2. `pnpm build`。
+3. 提交 `index.html`、`basic.html`、`books/`、`covers/`、`books.json`。
+4. **Settings → Pages → Source → Deploy from a branch**。
+5. Branch: `main`，Folder: `/(root)`。
 
 注意：如果 Pages Source 选分支，`pages.yml` 的 `Configure Pages` 会失败；此时应禁用该 workflow，或删除 `.github/workflows/pages.yml`。
 
