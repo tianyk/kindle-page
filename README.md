@@ -8,6 +8,15 @@
 
 仓库默认是空书库；`books/` 和 `covers/` 初始为空，添加第一本书后运行 `pnpm build`。
 
+## 文档
+
+- [AGENTS.md](AGENTS.md)：AI/维护者入口、硬性规则、修改流程
+- [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md)：架构、数据流、设计取舍
+- [docs/DEPLOYMENT.md](docs/DEPLOYMENT.md)：本地/线上部署、GitHub Pages、排错
+- [docs/LIBRARY.md](docs/LIBRARY.md)：iCloud/iBooks/Kindle 导入、命名、Calibre 转换
+- [docs/MAINTENANCE.md](docs/MAINTENANCE.md)：AI 维护清单、验证、常见故障
+- [docs/PRIVACY.md](docs/PRIVACY.md)：公开/私密边界、版权、DRM、设备安全
+
 ## 需要编译吗？
 
 不需要传统意义上的编译或打包。
@@ -37,6 +46,7 @@ npm install -g pnpm
 
 ```text
 .
+├── AGENTS.md                     # AI/维护者入口
 ├── books.json                    # 书目数据
 ├── books/                        # 电子书文件（AZW3/MOBI/PDF/TXT）
 ├── covers/                       # 封面缩略图（建议 160×240 JPEG）
@@ -45,9 +55,13 @@ npm install -g pnpm
 ├── styles.css                    # 页面样式（构建时内联）
 ├── index.html                    # 生成后的图书列表
 ├── basic.html                    # 纯文字兜底页
+├── scripts/check.js              # 数据/仓库卫生检查
+├── docs/                         # 架构、部署、书库、维护、隐私
 ├── package.json
 ├── pnpm-lock.yaml
-├── .github/workflows/pages.yml   # GitHub Pages 自动构建/部署
+├── .github/workflows/
+│   ├── pages.yml                 # GitHub Pages 自动构建/部署
+│   └── ci.yml                    # 构建/检查
 └── LICENSE
 ```
 
@@ -55,7 +69,8 @@ npm install -g pnpm
 
 ```bash
 cd kindle-page
-pnpm install
+pnpm install --frozen-lockfile
+pnpm check
 pnpm start
 ```
 
@@ -239,8 +254,11 @@ https://<用户名>.github.io/kindle-page/
 
 - `build.js` 读取 `books.json` 和 `styles.css`，生成两个静态 HTML 文件。
 - `server.js` 是本地静态服务器，支持 GET/HEAD、下载头、封面和 `/health`。
+- `scripts/check.js` 校验数据、文件、封面和公开仓库卫生。
 - `package.json` 的 `packageManager` 固定为 `pnpm@11.8.0`。
 - 没有第三方依赖；如果以后加依赖，正常使用 `pnpm add` 和 `pnpm-lock.yaml` 即可。
+- GitHub Actions 有两套：`ci.yml` 做检查和构建，`pages.yml` 负责部署。
+- AI 维护请先读 `AGENTS.md` 和 `docs/MAINTENANCE.md`。
 
 ## 许可
 
