@@ -1,0 +1,16 @@
+{
+  "name": "kindle-library",
+  "version": "1.0.0",
+  "private": true,
+  "description": "A tiny Kindle-friendly static book library",
+  "main": "server.js",
+  "scripts": {
+    "build": "node build.js",
+    "start": "node server.js",
+    "serve": "node server.js"
+  },
+  "engines": {
+    "node": ">=18"
+  },
+  "license": "MIT"
+}

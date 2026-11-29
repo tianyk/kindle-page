@@ -1,0 +1,96 @@
+* {
+  box-sizing: border-box;
+}
+html {
+  -webkit-text-size-adjust: 100%;
+}
+body {
+  margin: 0;
+  padding: 18px 16px 40px;
+  font-family: "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", Arial, sans-serif;
+  color: #111;
+  background: #fff;
+}
+.wrap {
+  max-width: 640px;
+  margin: 0 auto;
+}
+.header {
+  margin: 0 0 10px;
+  padding: 0 0 12px;
+  border-bottom: 2px solid #111;
+}
+h1 {
+  font-size: 24px;
+  margin: 0;
+  display: inline;
+}
+.count {
+  color: #666;
+  font-size: 13px;
+  margin-left: 8px;
+}
+table.books {
+  width: 100%;
+  border-collapse: collapse;
+}
+table.books tr {
+  border-bottom: 1px solid #ddd;
+}
+table.books td {
+  padding: 16px 0;
+  vertical-align: middle;
+}
+td.cover {
+  width: 84px;
+  padding-right: 14px;
+}
+td.cover img {
+  display: block;
+  width: 80px;
+  height: 120px;
+  border: 1px solid #ccc;
+}
+.no-cover {
+  width: 80px;
+  height: 120px;
+  border: 1px solid #ccc;
+  color: #777;
+  font-size: 12px;
+  text-align: center;
+  line-height: 120px;
+}
+td.info {
+  padding-right: 10px;
+}
+.title {
+  font-size: 20px;
+  font-weight: bold;
+  line-height: 1.25;
+  margin: 0 0 4px;
+  word-wrap: break-word;
+}
+.title a {
+  color: #111;
+  text-decoration: none;
+}
+.author {
+  font-size: 13px;
+  color: #555;
+  margin: 0;
+  word-wrap: break-word;
+}
+td.action {
+  width: 70px;
+  text-align: right;
+}
+.download {
+  display: inline-block;
+  padding: 11px 15px;
+  background: #111;
+  color: #fff;
+  text-decoration: none;
+  font-size: 14px;
+  border-radius: 3px;
+  white-space: nowrap;
+}
