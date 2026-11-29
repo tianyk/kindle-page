@@ -1,8 +1,10 @@
-# Kindle 书库
+# Kindle Page
 
 一个给 Kindle 自带浏览器用的极简静态书库：封面、书名、作者、文件大小、下载按钮。
 
 页面本身是纯 HTML/CSS，没有 JavaScript；构建和本地服务器使用 Node.js + pnpm，零第三方依赖。可以本地局域网用，也可以托管到 GitHub Pages。
+
+> 与 Amazon 无关。Kindle 是 Amazon 的商标，本项目只是一个个人阅读辅助工具。
 
 ![screenshot](screenshot.png)
 
@@ -54,7 +56,7 @@ npm install -g pnpm
 ## 本地预览
 
 ```bash
-cd kindle-library
+cd kindle-page
 pnpm install
 pnpm start
 ```
@@ -138,11 +140,11 @@ push main
 
 ### 步骤
 
-1. 在 GitHub 新建一个 **public** 仓库，名字比如 `kindle-library`，不要勾选自动生成 README。
+1. 在 GitHub 新建一个 **public** 仓库，名字比如 `kindle-page`，不要勾选自动生成 README。
 2. 本地推送：
 
 ```bash
-git remote add origin https://github.com/<你的用户名>/kindle-library.git
+git remote add origin https://github.com/<你的用户名>/kindle-page.git
 git push -u origin main
 ```
 
@@ -152,7 +154,7 @@ git push -u origin main
 6. 访问：
 
 ```text
-https://<你的用户名>.github.io/kindle-library/
+https://<你的用户名>.github.io/kindle-page/
 ```
 
 之后每次修改书或 `books.json`，只要 push 到 `main`，Action 会自动重新构建并部署，不需要本地先跑 `pnpm build`。
@@ -179,10 +181,10 @@ GitHub Pages 分两种：
 - **用户站 / 组织站**：仓库名必须是 `<用户名>.github.io`，一个账号只能有一个，地址是 `https://<用户名>.github.io/`。
 - **项目站**：仓库名任意，地址是 `https://<用户名>.github.io/<仓库名>/`，一个账号可以有多个。
 
-所以你新建 `kindle-library` 仓库后，它会是：
+所以你新建 `kindle-page` 仓库后，它会是：
 
 ```text
-https://<用户名>.github.io/kindle-library/
+https://<用户名>.github.io/kindle-page/
 ```
 
 和现有的用户站或别的项目站并存，不会互相覆盖。
@@ -190,8 +192,8 @@ https://<用户名>.github.io/kindle-library/
 几个注意点：
 
 - **不要**把本项目放进 `<用户名>.github.io` 仓库，否则会替换现有主页。
-- 如果现有**用户站**配置了自定义域名，按 GitHub 规则，这个自定义域名默认也会用于同账号下的项目站，所以新项目可能会出现在 `https://<你的域名>/kindle-library/`，而不只是 `github.io`。先用默认地址测试，确认没问题再考虑绑子域名。
-- 如果现有用户站根目录里已经有 `kindle-library/` 这个目录，会和新项目路径冲突；换个仓库名或目录名即可。
+- 如果现有**用户站**配置了自定义域名，按 GitHub 规则，这个自定义域名默认也会用于同账号下的项目站，所以新项目可能会出现在 `https://<你的域名>/kindle-page/`，而不只是 `github.io`。先用默认地址测试，确认没问题再考虑绑子域名。
+- 如果现有用户站根目录里已经有 `kindle-page/` 这个目录，会和新项目路径冲突；换个仓库名或目录名即可。
 - GitHub Actions 是仓库级的；新仓库的 Action 不会影响现有页面的部署。
 
 ## GitHub Pages 的限制和风险

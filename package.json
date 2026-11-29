@@ -1,5 +1,5 @@
 {
-  "name": "kindle-library",
+  "name": "kindle-page",
   "version": "1.0.0",
   "private": true,
   "description": "A tiny Kindle-friendly static book library",
