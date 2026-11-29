@@ -96,8 +96,8 @@ function checkBooks(books) {
     }
     if (book.output !== undefined) {
       checkBasename(book.output, `${prefix}.output`);
-      if (path.extname(book.output).toLowerCase() !== ".azw3") {
-        fail(`${prefix}.output must end with .azw3`);
+      if (![".mobi", ".txt"].includes(path.extname(book.output).toLowerCase())) {
+        fail(`${prefix}.output must end with .mobi or .txt`);
       }
     }
 

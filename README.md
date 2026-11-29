@@ -21,9 +21,10 @@
 
 不需要传统意义上的编译或打包。
 
-`pnpm build` 只是运行 `build.js`，把 `books.json` + `styles.css` 生成两个静态 HTML 文件：
+`pnpm build` 只是运行 `build.js`，把 `books.json` + `styles.css` 生成静态 HTML 文件：
 
 - `index.html`
+- `tag-*.html`（分类页）
 - `basic.html`
 
 输出的就是普通 HTML/CSS，GitHub Pages 直接托管，不需要 Node 运行时。Node 代码本身也不需要编译。
@@ -31,11 +32,12 @@
 ## 转换策略：本地整理，云端转换
 
 - 本地只负责重命名、整理、去重；**默认不转换**。
-- `books.json` 的 `file` 可以是 EPUB/MOBI/AZW 源文件，也可以是 AZW3/PDF/TXT 成品。
+- `books.json` 的 `file` 可以是 EPUB/MOBI/AZW/AZW3/PDF 源文件，也可以是 MOBI/TXT 成品。
+- 最终下载格式必须是 **MOBI** 或 **TXT**。Kindle 浏览器只接受 `.azw`、`.prc`、`.mobi`、`.txt`；AZW3/PDF 会被拒绝（固件 5.16.4+ 尤其严格）。
 - 本地可选运行 `pnpm convert`（需要 Calibre）；不跑就交给 GitHub Actions。
-- GitHub Actions 在构建前检查是否有 EPUB/MOBI/AZW：
-  - 有，就安装 Calibre 并转成 AZW3
-  - 已有对应 AZW3 的，跳过，避免重复转换
+- GitHub Actions 在构建前检查是否有 EPUB/AZW/AZW3/PDF：
+  - 有，就安装 Calibre 并转成 MOBI（KF8，`--mobi-file-type new`）
+  - 已有对应 MOBI 的，跳过，避免重复转换
   - 用 `conversion.json` 记录源文件 SHA1，源文件变化才重转
 - 云端转换的前提是书在仓库里；push 到 public 仓库前必须确认公开分发权。
 - `pnpm build` 会跳过尚未转换的条目，页面上显示“待转换”；转换完成后刷新即可。
@@ -46,6 +48,10 @@
 - 顶部过滤：全部 / 小说 / 技术 / AI·数据 / 网络 / 系统 / 数据库 / 科普·人文 / 传记。
 - 过滤不是 JS，而是构建时生成静态页：`index.html`、`tag-fiction.html`、`tag-tech.html` 等，Kindle 浏览器直接点链接即可。
 - 每本书可以属于多个分类，所以各分类数量会有重叠。
+
+### 为什么是 MOBI
+
+Kindle 浏览器只允许下载 `.azw`、`.prc`、`.mobi`、`.txt`。AZW3/PDF 会被拒绝，所以最终统一转成 **MOBI（KF8）**：在白名单内、Kindle 原生支持、保留封面/目录/排版。AZW/PRC 太旧，TXT 只适合纯文本。
 
 ## 环境要求
 
@@ -78,15 +84,15 @@ npm install -g pnpm
 ├── basic.html                    # 纯文字兜底页
 ├── scripts/
 │   ├── check.js                  # 数据/仓库卫生检查
-│   ├── resolve.js                # 源文件 -> AZW3 解析
-│   └── convert.js                # EPUB/MOBI/AZW -> AZW3
+│   ├── resolve.js                # 源文件 -> MOBI 解析
+│   └── convert.js                # EPUB/AZW/AZW3/PDF -> MOBI
 ├── docs/                         # 架构、部署、书库、维护、隐私
 ├── package.json
 ├── pnpm-lock.yaml
 ├── .github/workflows/
 │   ├── pages.yml                 # GitHub Pages 自动转换/构建/部署
 │   ├── ci.yml                    # 转换/构建/检查
-│   └── convert.yml               # 手动云端转换，上传 AZW3 artifact
+│   └── convert.yml               # 手动云端转换，上传 MOBI artifact
 └── LICENSE
 ```
 
@@ -161,13 +167,13 @@ pnpm build
 5. 可选：
 
 ```bash
-# 本地转 AZW3；不跑就交给 GitHub Actions
+# 本地转 MOBI；不跑就交给 GitHub Actions
 pnpm convert
 ```
 
 6. 刷新 Kindle 上的页面。
 
-`pnpm build` 会跳过未转换的 EPUB/MOBI/AZW，并显示“待转换”。云端 Action 转换后会包含在页面里。
+`pnpm build` 会跳过未转换的 EPUB/AZW/AZW3/PDF，并显示“待转换”。云端 Action 转换后会包含在页面里。
 
 ## 部署到 GitHub Pages：推荐用 GitHub Actions
 
@@ -180,14 +186,14 @@ push main
   → checkout
   → 安装 pnpm 11.8.0 + Node 22
   → pnpm install --frozen-lockfile
-  → 如果有 EPUB/MOBI/AZW：安装 Calibre + pnpm convert --require
+  → 如果有 EPUB/AZW/AZW3/PDF：安装 Calibre + pnpm convert --require
   → pnpm check（REQUIRE_CONVERTED=1）
   → pnpm build
   → 上传 index.html / tag-*.html / basic.html / books / covers
   → 部署到 GitHub Pages
 ```
 
-已有 AZW3 会跳过；`conversion.json` + Actions cache 避免重复转换。
+已有 MOBI 会跳过；`conversion.json` + Actions cache 避免重复转换。
 
 ### 步骤
 
@@ -210,7 +216,7 @@ https://<你的用户名>.github.io/kindle-page/
 
 之后每次修改书或 `books.json`，只要 push 到 `main`，Action 会自动转换、重新构建并部署，不需要本地先跑 `pnpm build`。
 
-如果只想让云端转换、不想部署，可以手动运行 **Actions → Convert Books → Run workflow**，完成后下载 `kindle-library-azw3` artifact。这个方式适合 private repo；public repo 的 artifact 也可能被公开下载。
+如果只想让云端转换、不想部署，可以手动运行 **Actions → Convert Books → Run workflow**，完成后下载 `kindle-library-mobi` artifact。这个方式适合 private repo；public repo 的 artifact 也可能被公开下载。
 
 > 如果 Action 在 **Configure Pages** 步骤报 `Resource not accessible by integration`，说明仓库还没有开启 Pages。GitHub 的 `GITHUB_TOKEN` 不能创建 Pages 站点，必须手动到 **Settings → Pages → Source** 选择 **GitHub Actions**，保存后重跑 workflow。
 
@@ -220,7 +226,7 @@ https://<你的用户名>.github.io/kindle-page/
 
 ```bash
 pnpm build
-git add index.html basic.html books books.json covers
+git add index.html tag-*.html basic.html books books.json covers
 git commit -m "Update books"
 git push
 ```
@@ -265,11 +271,12 @@ https://<用户名>.github.io/kindle-page/
 - Kindle 浏览器打开页面后，点右上角菜单 → **书签 / Bookmarks** → **添加书签**。
 - 原厂 Kindle 浏览器不能设置默认主页；书签是最接近“首页”的方案，下次从书签进入即可。
 - 下载完成后回书库或“文档”里查看。
-- 如果下载的书不显示，先确认格式是 AZW3/MOBI/PDF/TXT，文件名是英文/拼音。
+- 如果下载提示“文件类型无效，只支持 .azw .prc .mobi 或 .txt”，说明链接指向了 AZW3/PDF：重新运行 `pnpm convert`，最终只保留 MOBI/TXT。
+- 如果下载的书不显示，先确认格式是 MOBI/TXT，文件名是英文/拼音。
 
 ## 开发说明
 
-- `build.js` 读取 `books.json` 和 `styles.css`，生成两个静态 HTML 文件。
+- `build.js` 读取 `books.json` 和 `styles.css`，生成 `index.html`、`tag-*.html` 和 `basic.html`。
 - `server.js` 是本地静态服务器，支持 GET/HEAD、下载头、封面和 `/health`。
 - `scripts/check.js` 校验数据、文件、封面和公开仓库卫生。
 - `package.json` 的 `packageManager` 固定为 `pnpm@11.8.0`。

@@ -49,7 +49,7 @@ push main
   → pnpm 11.8.0
   → Node 22
   → pnpm install --frozen-lockfile
-  → 如果有 EPUB/MOBI/AZW：安装 Calibre
+  → 如果有 EPUB/AZW/AZW3/PDF：安装 Calibre
   → pnpm convert --require
   → REQUIRE_CONVERTED=1 pnpm check
   → pnpm build
@@ -57,7 +57,7 @@ push main
   → 部署 GitHub Pages
 ```
 
-- 已有 AZW3 会跳过；`conversion.json` + Actions cache 避免重复转换。
+- 已有 MOBI 会跳过；`conversion.json` + Actions cache 避免重复转换。
 - 公开仓库空书库时不会安装 Calibre。
 - **public 仓库只能放有权公开的书**；否则改用本地或带鉴权的私有托管。
 
@@ -99,10 +99,10 @@ Settings → Pages → Source → GitHub Actions
 
 Actions → **Convert Books** → **Run workflow**：
 
-- 安装 Calibre（有 EPUB/MOBI/AZW 时）
+- 安装 Calibre（有 EPUB/AZW/AZW3/PDF 时）
 - `pnpm convert --require`
 - `pnpm check` / `pnpm build`
-- 上传 `kindle-library-azw3` artifact（books/covers/books.json/conversion.json/index.html/basic.html）
+- 上传 `kindle-library-mobi` artifact（books/covers/books.json/conversion.json/index.html/basic.html/tag-*.html）
 
 适合只想转换、不想部署的场景；public 仓库只能放有权公开的书。
 
@@ -110,9 +110,9 @@ Actions → **Convert Books** → **Run workflow**：
 
 如果不想用 Actions：
 
-1. 如有 EPUB/MOBI/AZW，先本地 `pnpm convert`。
+1. 如有 EPUB/AZW/AZW3/PDF，先本地 `pnpm convert`。
 2. `pnpm build`。
-3. 提交 `index.html`、`basic.html`、`books/`、`covers/`、`books.json`。
+3. 提交 `index.html`、`tag-*.html`、`basic.html`、`books/`、`covers/`、`books.json`。
 4. **Settings → Pages → Source → Deploy from a branch**。
 5. Branch: `main`，Folder: `/(root)`。
 
@@ -178,5 +178,5 @@ https://tianyk.github.io/kindle-page/
 - [ ] 已确认书库内容的公开分发权
 - [ ] Actions 的 build 和 deploy 都是绿色
 - [ ] 线上页面 200
-- [ ] 线上 `.azw3` 返回 `application/octet-stream`
+- [ ] 线上 `.mobi` 返回 `application/octet-stream`
 - [ ] Kindle 上能打开页面并下载一本测试书

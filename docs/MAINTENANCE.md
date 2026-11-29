@@ -15,7 +15,7 @@ pnpm check
 pnpm build
 git diff --exit-code
 
-# 有 EPUB/MOBI/AZW 时，二选一：
+# 有 EPUB/AZW/AZW3/PDF 时，二选一：
 pnpm convert          # 本地转换
 # 或交给 GitHub Actions（pages.yml / ci.yml）
 
@@ -90,7 +90,7 @@ push 后：
 
 1. 看 `.github/workflows/pages.yml` 是否成功。
 2. 如果 `Configure Pages` 失败，检查 Pages Source 是否为 **GitHub Actions**；见 `DEPLOYMENT.md`。
-3. 看线上页面和 `.azw3` 响应头。
+3. 看线上页面和 `.mobi` 响应头。
 
 ## 常见故障
 
@@ -108,7 +108,7 @@ push 后：
 
 ### 3. 页面显示“待转换” / `pending conversion`
 
-- `books.json` 里的源文件是 EPUB/MOBI/AZW，但还没有对应 AZW3。
+- `books.json` 里的源文件是 EPUB/MOBI/AZW/AZW3/PDF，但还没有对应 MOBI。
 - 本地：`pnpm convert`；云端：push 后由 Actions 转换。
 - 转换后 `pnpm build`，刷新页面。
 - 检查 `conversion.json` 是否记录了源文件 SHA1；`--force` 可强制重转。
@@ -136,12 +136,12 @@ push 后：
 
 - GitHub Pages 无法设置 `Content-Disposition`。
 - 本地 `server.js` 可以设置。
-- 线上只能依赖 HTML `download` 属性和 `.azw3` 的 MIME；老 Kindle 可能不认。
+- 线上只能依赖 HTML `download` 属性和 `.mobi` 的 MIME；老 Kindle 可能不认。
 - 需要稳定下载头时，用本地服务、Cloudflare Pages `_headers` 或 VPS。
 
-### 7. 中文文件名下载成 `book.azw3`
+### 7. 中文文件名下载成 `book.mobi`
 
-- 预期行为：ASCII fallback 是 `book.azw3`，`filename*` 里是中文。
+- 预期行为：ASCII fallback 是 `book.mobi`，`filename*` 里是中文。
 - 老浏览器可能只用 fallback；书的内容/元数据不受影响。
 
 ## 依赖策略

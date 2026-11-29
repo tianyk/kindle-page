@@ -32,29 +32,29 @@ jobs:
 
       - name: Ensure conversion manifest exists
         run: |
-          if find books -maxdepth 1 -type f \( -iname '*.epub' -o -iname '*.mobi' -o -iname '*.azw' \) | grep -q .; then
+          if find books -maxdepth 1 -type f \( -iname '*.epub' -o -iname '*.azw' -o -iname '*.azw3' -o -iname '*.pdf' \) | grep -q .; then
             test -f conversion.json || printf '{"version":1,"books":{}}\n' > conversion.json
           fi
 
-      - name: Cache converted AZW3
-        if: hashFiles('books/*.epub', 'books/*.mobi', 'books/*.azw') != ''
+      - name: Cache converted MOBI
+        if: hashFiles('books/*.epub', 'books/*.azw', 'books/*.azw3', 'books/*.pdf') != ''
         uses: actions/cache@v4
         with:
           path: |
-            books/*.azw3
+            books/*.mobi
             conversion.json
-          key: kindle-azw3-${{ hashFiles('books/*.epub', 'books/*.mobi', 'books/*.azw', 'books.json') }}
+          key: kindle-mobi-${{ hashFiles('books/*.epub', 'books/*.azw', 'books/*.azw3', 'books/*.pdf', 'books.json') }}
           restore-keys: |
-            kindle-azw3-
+            kindle-mobi-
 
       - name: Install Calibre if conversion is needed
         run: |
-          if find books -maxdepth 1 -type f \( -iname '*.epub' -o -iname '*.mobi' -o -iname '*.azw' \) | grep -q .; then
+          if find books -maxdepth 1 -type f \( -iname '*.epub' -o -iname '*.azw' -o -iname '*.azw3' -o -iname '*.pdf' \) | grep -q .; then
             sudo apt-get update
             sudo apt-get install -y calibre
           fi
 
-      - name: Convert EPUB/MOBI/AZW to AZW3
+      - name: Convert EPUB/AZW/AZW3/PDF to MOBI
         env:
           QT_QPA_PLATFORM: offscreen
         run: pnpm convert --require
@@ -69,7 +69,7 @@ jobs:
 
       - name: Ensure generated files are committed
         run: |
-          if find books -maxdepth 1 -type f \( -iname '*.epub' -o -iname '*.mobi' -o -iname '*.azw' \) | grep -q .; then
+          if find books -maxdepth 1 -type f \( -iname '*.epub' -o -iname '*.azw' -o -iname '*.azw3' -o -iname '*.pdf' \) | grep -q .; then
             echo "Convertible sources present; generated HTML is built in CI, skip diff check."
           else
             git diff --exit-code

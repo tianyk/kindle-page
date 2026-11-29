@@ -24,8 +24,8 @@
 推荐：
 
 ```text
-书名 - 作者.azw3
-书名 - 作者.pdf
+书名 - 作者.mobi
+书名 - 作者.txt
 ```
 
 规则：
@@ -45,7 +45,7 @@
 - `author`：作者，译者放备注，不要混进 author
 - `language`：`zh` / `en`
 - `cover`：160×240 左右 JPEG
-- 格式：AZW3 / PDF / TXT
+- 格式：MOBI / TXT（AZW/PRC 也可，但 MOBI 兼容性最好）
 - 来源/备注可记录在提交信息或外部清单，不强制写进 `books.json`
 
 `books.json` 只放页面需要的字段：
@@ -59,7 +59,23 @@
 }
 ```
 
-`file` 可以是 EPUB/MOBI/AZW 源文件，也可以是 AZW3/PDF/TXT 成品。源文件需要转换时，默认输出同基名 `.azw3`；也可以用可选字段 `output` 指定最终文件名。
+`file` 可以是 EPUB/MOBI/AZW/AZW3/PDF 源文件，也可以是 MOBI/TXT 成品。源文件需要转换时，默认输出同基名 `.mobi`；也可以用可选字段 `output` 指定最终文件名。
+
+## 为什么最终格式选 MOBI
+
+Kindle 浏览器（固件 5.16.4+）下载时只接受扩展名：
+
+```text
+.azw  .prc  .mobi  .txt
+```
+
+- **MOBI（推荐）**：在白名单内，Kindle 原生支持，可带封面、目录、排版；用 Calibre 的 KF8 模式生成，效果接近 AZW3。
+- **AZW / PRC**：也在白名单内，但属于旧 Mobipocket 格式，排版和字体支持不如 MOBI/KF8。
+- **TXT**：兼容性最好，但没有封面、目录和排版。
+- **AZW3 / PDF**：Kindle 能读，但浏览器拒绝下载，会提示“文件类型无效”。
+- **KFX**：Amazon 新格式，不在浏览器白名单内，且常带 DRM，不作为转换目标。
+
+因此本项目统一转成 `.mobi`；只有纯文本类书籍保留 `.txt`。
 
 ## 标签与排序
 
@@ -85,7 +101,7 @@ $HOME/Library/Mobile Documents/com~apple~CloudDocs/图书/
 
 - `.icloud` 是未下载占位文件；用 `brctl download "<逻辑路径>"` 触发下载。
 - 下载后 `.icloud` 消失，出现真实文件。
-- 支持 EPUB/PDF/MOBI；EPUB 需要转 AZW3。
+- 支持 EPUB/PDF/MOBI；EPUB/PDF 需要转 MOBI。
 - 原文件不要删除。
 
 ## 来源二：iBooks
@@ -130,14 +146,14 @@ zip -Xr9D "/tmp/书名.epub" . -x 'mimetype' -x '.*' -x '*/.*'
 - 如果 `documents` 为空但 Kindle 书库有书，可能只是**云端条目**；国区云端已关闭，无法下载。
 - 同一本书如果已有更好的版本，去重时优先保留元数据/封面完整的一版。
 
-## EPUB → AZW3：本地可选，云端默认
+## EPUB/AZW3/PDF → MOBI：本地可选，云端默认
 
-Kindle 原生不读 EPUB。当前策略：
+Kindle 原生不读 EPUB；Kindle 浏览器也不允许下载 AZW3/PDF。当前策略：
 
 - **本地默认不转换**，只做重命名/整理/去重。
 - 想本地转：`pnpm convert`（需要 Calibre）。
 - 不转：交给 GitHub Actions；`pages.yml` / `ci.yml` 会在构建前安装 Calibre 并转换。
-- `pnpm build` 会跳过未转换的 EPUB，并在页面显示“待转换”。
+- `pnpm build` 会跳过未转换的源文件，并在页面显示“待转换”。
 
 转换脚本：
 
@@ -149,19 +165,20 @@ pnpm convert:check
 脚本行为：
 
 - 如果 `books/<output>` 已存在，且 `conversion.json` 记录的源文件 SHA1 一致，跳过。
-- 如果 AZW3 已存在但没有记录，补写记录并跳过。
+- 如果 MOBI 已存在但没有记录，补写记录并跳过。
 - `--force` 强制重转。
 - 源文件变化（SHA1 不同）才重转。
-- 云端 Actions 用 `actions/cache` 缓存 `books/*.azw3` + `conversion.json`，新书只转新增/变化。
+- 云端 Actions 用 `actions/cache` 缓存 `books/*.mobi` + `conversion.json`，新书只转新增/变化。
 
-底层仍是 Calibre：
+底层仍是 Calibre，使用 KF8（`--mobi-file-type new`）：
 
 ```bash
-ebook-convert "input.epub" "output.azw3" \
+ebook-convert "input.epub" "output.mobi" \
   --title "书名" \
   --authors "作者" \
   --language zh \
   --output-profile kindle_pw3 \
+  --mobi-file-type new \
   --cover "covers/xxx.jpg"
 ```
 
@@ -169,8 +186,8 @@ ebook-convert "input.epub" "output.azw3" \
 
 - `kindle_pw3` 适合 300ppi 的 Paperwhite；比通用 `kindle` 保留更多图像细节。
 - 多作者用 `&` 分隔；中文书名/作者可以直接传。
-- 大书（如 100MB+ 合集）转换慢；失败就保留原 EPUB，不要强行处理。
-- **PDF/TXT 默认保持原格式**（Kindle 原生支持）。技术 PDF 转 AZW3 容易破坏排版；如确需统一成 AZW3，在 `books.json` 里给该书加 `"output": "xxx.azw3"`。
+- 大书（如 100MB+ 合集）转换慢；失败就保留原文件，不要强行处理。
+- PDF 也转 MOBI，因为 Kindle 浏览器同样拒绝 PDF 下载；技术 PDF 转 MOBI 可能破坏排版，重要 PDF 请保留原始文件备份。
 
 ## 封面
 

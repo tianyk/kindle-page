@@ -84,6 +84,10 @@ function convert(book, resolved, conversion) {
     book.outputProfile || "kindle_pw3",
   ];
 
+  if (path.extname(resolved.outputPath).toLowerCase() === ".mobi") {
+    args.push("--mobi-file-type", "new");
+  }
+
   if (fs.existsSync(cover)) {
     args.push("--cover", cover);
   }
@@ -210,7 +214,7 @@ function main() {
   console.log(
     pending.length
       ? `OK (${pending.length} pending conversion)`
-      : "OK (all books available as AZW3/PDF/TXT)"
+      : "OK (all books available as MOBI/TXT)"
   );
 }
 

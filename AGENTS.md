@@ -32,7 +32,8 @@
    - 页面不要引入 React/Vue/现代 JS；不要依赖 Flex/Grid 才能阅读。
    - 封面 160×240 JPEG 左右；页面显示 80×120。
    - 下载文件名用 ASCII fallback + `filename*=UTF-8''`；书名可以用中文。
-   - 页面最终只链接 AZW3 / PDF / TXT；EPUB/MOBI/AZW 可以作为 `books.json` 的源文件，但必须由 `pnpm convert` 或 Actions 转成 AZW3 后才显示。
+   - 页面最终只链接 MOBI / TXT；EPUB/AZW/AZW3/PDF 可以作为 `books.json` 的源文件，但必须由 `pnpm convert` 或 Actions 转成 MOBI 后才显示。
+   - Kindle 浏览器只接受 `.azw`、`.prc`、`.mobi`、`.txt`；不要链接 AZW3/PDF，否则会提示“文件类型无效”。
    - 顶部过滤用预生成的 `tag-*.html`，不要用 JS/查询参数；按书名拼音排序。
    - 不要添加自动刷新、弹窗、外链字体、分析脚本。
 
@@ -60,17 +61,17 @@ pnpm check:converted
 ## 转换策略
 
 - 本地默认只做重命名、整理、去重，不强制转换。
-- `books.json` 的 `file` 可以是 EPUB/MOBI/AZW/AZW3/PDF/TXT；`output` 可选，默认同基名 `.azw3`。
+- `books.json` 的 `file` 可以是 EPUB/MOBI/AZW/AZW3/PDF/TXT；`output` 可选，默认同基名 `.mobi`。
 - `pnpm build` 会跳过尚未转换的条目，并在页面上显示“待转换”。
 - 本地可选运行 `pnpm convert`；需要 Calibre（`ebook-convert` 在 PATH 或 `CALIBRE_BIN`）。
 - GitHub Actions 会自动转换：
-  - `pages.yml` / `ci.yml` 在构建前安装 Calibre（仅当有 EPUB/MOBI/AZW）
+  - `pages.yml` / `ci.yml` 在构建前安装 Calibre（仅当有 EPUB/AZW/AZW3/PDF）
   - 运行 `pnpm convert --require`
   - 用 `REQUIRE_CONVERTED=1 pnpm check` 确认全部转换完成
 - **避免重复转换**：
   - 如果 `books/<output>` 已存在且 `conversion.json` 记录的源文件 SHA1 一致，跳过。
-  - 如果 AZW3 已存在但没有记录，视为已存在，补写记录并跳过（`--force` 可强制重转）。
-  - GitHub Actions 使用 `actions/cache` 缓存 `books/*.azw3` + `conversion.json`，新书只转新增/变化的。
+  - 如果 MOBI 已存在但没有记录，视为已存在，补写记录并跳过（`--force` 可强制重转）。
+  - GitHub Actions 使用 `actions/cache` 缓存 `books/*.mobi` + `conversion.json`，新书只转新增/变化的。
 
 ## 目录
 
@@ -123,18 +124,18 @@ pnpm check:converted
 ]
 ```
 
-- `file` 相对于 `books/`；可以是 EPUB/MOBI/AZW 源文件，也可以是 AZW3/PDF/TXT 成品。
-- `output` 可选；源文件需要转换时默认同基名 `.azw3`；给 PDF/TXT 设置 `output` 可强制转成 AZW3。
+- `file` 相对于 `books/`；可以是 EPUB/MOBI/AZW/AZW3/PDF 源文件，也可以是 MOBI/TXT 成品。
+- `output` 可选；源文件需要转换时默认同基名 `.mobi`；给 TXT 设置 `output` 可强制转成 MOBI。
 - `cover` 相对于 `covers/`；缺失时页面用文字占位，但 `pnpm check` 会警告。
 - `tags` 可选数组；用于顶部静态分类过滤，例如 `["技术","网络"]`。
 - 文件名建议 `书名 - 作者.扩展名`；中文书名可以，但下载头必须有 ASCII fallback。
-- `conversion.json` 记录源文件 SHA1 -> AZW3，避免重复转换；被 `.gitignore` 忽略，由本地/CI 缓存维护。
+- `conversion.json` 记录源文件 SHA1 -> MOBI，避免重复转换；被 `.gitignore` 忽略，由本地/CI 缓存维护。
 
 ## 部署
 
 - GitHub Pages Source 必须是 **GitHub Actions**。
 - 工作流：`.github/workflows/pages.yml`，使用 pnpm 11.8.0 + Node 22。
-- 工作流会在有 EPUB/MOBI/AZW 时安装 Calibre，转成 AZW3 后再 build/deploy；已有 AZW3 会跳过。
+- 工作流会在有 EPUB/AZW/AZW3/PDF 时安装 Calibre，转成 MOBI 后再 build/deploy；已有 MOBI 会跳过。
 - 不要提交 `CNAME`，除非用户明确要求自定义域名。
 - 如果 `Configure Pages` 报 `Resource not accessible by integration`，说明 Pages 未开启；`GITHUB_TOKEN` 不能创建 Pages 站点，必须让用户在 Settings → Pages 选择 GitHub Actions。
 
@@ -148,7 +149,7 @@ pnpm check:converted
    pnpm check
    pnpm build
    git diff --exit-code
-   # 有 EPUB/MOBI/AZW 时：
+   # 有 EPUB/AZW/AZW3/PDF 时：
    pnpm convert
    # 或让 GitHub Actions 处理
    ```

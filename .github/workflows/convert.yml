@@ -30,25 +30,25 @@ jobs:
       - name: Ensure conversion manifest exists
         run: test -f conversion.json || printf '{"version":1,"books":{}}\n' > conversion.json
 
-      - name: Cache converted AZW3
-        if: hashFiles('books/*.epub', 'books/*.mobi', 'books/*.azw') != ''
+      - name: Cache converted MOBI
+        if: hashFiles('books/*.epub', 'books/*.azw', 'books/*.azw3', 'books/*.pdf') != ''
         uses: actions/cache@v4
         with:
           path: |
-            books/*.azw3
+            books/*.mobi
             conversion.json
-          key: kindle-azw3-${{ hashFiles('books/*.epub', 'books/*.mobi', 'books/*.azw', 'books.json') }}
+          key: kindle-mobi-${{ hashFiles('books/*.epub', 'books/*.azw', 'books/*.azw3', 'books/*.pdf', 'books.json') }}
           restore-keys: |
-            kindle-azw3-
+            kindle-mobi-
 
       - name: Install Calibre
         run: |
-          if find books -maxdepth 1 -type f \( -iname '*.epub' -o -iname '*.mobi' -o -iname '*.azw' \) | grep -q .; then
+          if find books -maxdepth 1 -type f \( -iname '*.epub' -o -iname '*.azw' -o -iname '*.azw3' -o -iname '*.pdf' \) | grep -q .; then
             sudo apt-get update
             sudo apt-get install -y calibre
           fi
 
-      - name: Convert to AZW3
+      - name: Convert to MOBI
         env:
           QT_QPA_PLATFORM: offscreen
         run: pnpm convert --require
@@ -64,7 +64,7 @@ jobs:
       - name: Upload converted library
         uses: actions/upload-artifact@v4
         with:
-          name: kindle-library-azw3
+          name: kindle-library-mobi
           path: |
             books/
             covers/
