@@ -2,7 +2,7 @@
   {
     "title": "受戒",
     "author": "汪曾祺",
-    "file": "受戒 - 汪曾祺.azw3",
+    "file": "受戒 - 汪曾祺.mobi",
     "cover": "shou-jie.jpg",
     "tags": [
       "小说",
@@ -12,7 +12,7 @@
   {
     "title": "围城",
     "author": "钱钟书",
-    "file": "围城 - 钱钟书.azw3",
+    "file": "围城 - 钱钟书.mobi",
     "cover": "wei-cheng.jpg",
     "tags": [
       "小说",
@@ -22,7 +22,7 @@
   {
     "title": "嫌疑犯X的献身",
     "author": "东野圭吾",
-    "file": "嫌疑犯X的献身 - 东野圭吾.azw3",
+    "file": "嫌疑犯X的献身 - 东野圭吾.mobi",
     "cover": "xian-yi-fan-x-de-xian-shen.jpg",
     "tags": [
       "小说",
@@ -33,7 +33,7 @@
   {
     "title": "一句顶一万句",
     "author": "刘震云",
-    "file": "一句顶一万句 - 刘震云.azw3",
+    "file": "一句顶一万句 - 刘震云.mobi",
     "cover": "yi-ju-ding-yi-wan-ju.jpg",
     "tags": [
       "小说",
@@ -43,7 +43,7 @@
   {
     "title": "深度学习的数学",
     "author": "涌井良幸、涌井贞美",
-    "file": "深度学习的数学 - 涌井良幸、涌井贞美.azw3",
+    "file": "深度学习的数学 - 涌井良幸、涌井贞美.mobi",
     "cover": "shen-du-xue-xi-de-shu-xue.jpg",
     "tags": [
       "AI/数据",
@@ -54,7 +54,7 @@
   {
     "title": "埃隆·马斯克传",
     "author": "沃尔特·艾萨克森",
-    "file": "埃隆·马斯克传 - 沃尔特·艾萨克森.azw3",
+    "file": "埃隆·马斯克传 - 沃尔特·艾萨克森.mobi",
     "cover": "ai-long-ma-si-ke-zhuan.jpg",
     "tags": [
       "传记",
@@ -64,7 +64,7 @@
   {
     "title": "这就是ChatGPT",
     "author": "斯蒂芬·沃尔弗拉姆",
-    "file": "这就是ChatGPT - 斯蒂芬·沃尔弗拉姆.azw3",
+    "file": "这就是ChatGPT - 斯蒂芬·沃尔弗拉姆.mobi",
     "cover": "zhe-jiu-shi-chatgpt.jpg",
     "tags": [
       "AI/数据",
@@ -75,7 +75,7 @@
   {
     "title": "深度学习革命",
     "author": "凯德·梅茨",
-    "file": "深度学习革命 - 凯德·梅茨.azw3",
+    "file": "深度学习革命 - 凯德·梅茨.mobi",
     "cover": "shen-du-xue-xi-ge-ming.jpg",
     "tags": [
       "AI/数据",
@@ -86,7 +86,7 @@
   {
     "title": "C++ Primer 中文版（第5版）",
     "author": "Stanley B. Lippman、Josée Lajoie、Barbara E. Moo",
-    "file": "C++ Primer 中文版（第5版） - Stanley B. Lippman 等.azw3",
+    "file": "C++ Primer 中文版（第5版） - Stanley B. Lippman 等.mobi",
     "cover": "c-primer.jpg",
     "tags": [
       "技术",
@@ -97,7 +97,7 @@
   {
     "title": "明解C++",
     "author": "柴田望洋",
-    "file": "明解C++ - 柴田望洋.pdf",
+    "file": "明解C++ - 柴田望洋.mobi",
     "cover": "ming-jie-cpp.jpg",
     "tags": [
       "技术",
@@ -108,7 +108,7 @@
   {
     "title": "HTTPS权威指南：在服务器和Web应用上部署SSL/TLS和PKI",
     "author": "Ivan Ristić",
-    "file": "HTTPS权威指南：在服务器和Web应用上部署SSL-TLS和PKI - Ivan Ristić.azw3",
+    "file": "HTTPS权威指南：在服务器和Web应用上部署SSL-TLS和PKI - Ivan Ristić.mobi",
     "cover": "ibook-73cef0ba6b.jpg",
     "tags": [
       "技术",
@@ -119,7 +119,7 @@
   {
     "title": "HTTP权威指南",
     "author": "David Gourley、Brian Totty、Marjorie Sayer、Sailu Reddy、Anshu Aggarwal",
-    "file": "HTTP权威指南 - David Gourley、Brian Totty、Marjorie Sayer、Sailu Reddy、Anshu Aggarwal.azw3",
+    "file": "HTTP权威指南 - David Gourley、Brian Totty、Marjorie Sayer、Sailu Reddy、Anshu Aggarwal.mobi",
     "cover": "ibook-b31955e841.jpg",
     "tags": [
       "技术",
@@ -129,7 +129,7 @@
   {
     "title": "Linux Shell脚本攻略",
     "author": "Shantanu Tushar",
-    "file": "Linux Shell脚本攻略 - Shantanu Tushar.azw3",
+    "file": "Linux Shell脚本攻略 - Shantanu Tushar.mobi",
     "cover": "ibook-86fce85bff.jpg",
     "tags": [
       "技术",
@@ -139,7 +139,7 @@
   {
     "title": "Maven实战",
     "author": "许晓斌",
-    "file": "Maven实战 - 许晓斌.azw3",
+    "file": "Maven实战 - 许晓斌.mobi",
     "cover": "ibook-c67f96f30c.jpg",
     "tags": [
       "技术",
@@ -150,7 +150,7 @@
   {
     "title": "Netty实战",
     "author": "Norman Maurer、Marvin Allen Wolfthal",
-    "file": "Netty实战 - Norman Maurer、Marvin Allen Wolfthal.azw3",
+    "file": "Netty实战 - Norman Maurer、Marvin Allen Wolfthal.mobi",
     "cover": "ibook-5d8df985c5.jpg",
     "tags": [
       "技术",
@@ -161,7 +161,7 @@
   {
     "title": "TCP/IP详解 卷1：协议",
     "author": "W. Richard Stevens",
-    "file": "TCP-IP详解 卷1：协议 - W. Richard Stevens.azw3",
+    "file": "TCP-IP详解 卷1：协议 - W. Richard Stevens.mobi",
     "cover": "ibook-38e8f66851.jpg",
     "tags": [
       "技术",
@@ -171,7 +171,7 @@
   {
     "title": "Web性能权威指南",
     "author": "Ilya Grigorik",
-    "file": "Web性能权威指南 - Ilya Grigorik.azw3",
+    "file": "Web性能权威指南 - Ilya Grigorik.mobi",
     "cover": "ibook-8f71c1b2c8.jpg",
     "tags": [
       "技术",
@@ -181,7 +181,7 @@
   {
     "title": "上帝掷骰子吗？量子物理史话",
     "author": "曹天元",
-    "file": "上帝掷骰子吗？量子物理史话 - 曹天元.azw3",
+    "file": "上帝掷骰子吗？量子物理史话 - 曹天元.mobi",
     "cover": "ibook-852067f300.jpg",
     "tags": [
       "科普/人文",
@@ -191,7 +191,7 @@
   {
     "title": "众病之王：癌症传",
     "author": "Siddhartha Mukherjee",
-    "file": "众病之王：癌症传 - Siddhartha Mukherjee.azw3",
+    "file": "众病之王：癌症传 - Siddhartha Mukherjee.mobi",
     "cover": "ibook-4bf5ed626f.jpg",
     "tags": [
       "科普/人文",
@@ -201,7 +201,7 @@
   {
     "title": "你一定爱读的极简欧洲史",
     "author": "约翰·赫斯特",
-    "file": "你一定爱读的极简欧洲史 - 约翰·赫斯特.azw3",
+    "file": "你一定爱读的极简欧洲史 - 约翰·赫斯特.mobi",
     "cover": "ibook-2c721500a2.jpg",
     "tags": [
       "科普/人文",
@@ -211,7 +211,7 @@
   {
     "title": "兄弟",
     "author": "余华",
-    "file": "兄弟 - 余华.azw3",
+    "file": "兄弟 - 余华.mobi",
     "cover": "ibook-f9e0239fd7.jpg",
     "tags": [
       "小说",
@@ -221,7 +221,7 @@
   {
     "title": "命令行中的数据科学",
     "author": "Jeroen Janssens",
-    "file": "命令行中的数据科学 - Jeroen Janssens.azw3",
+    "file": "命令行中的数据科学 - Jeroen Janssens.mobi",
     "cover": "ibook-a65e3cfbe1.jpg",
     "tags": [
       "技术",
@@ -232,7 +232,7 @@
   {
     "title": "响应式Web设计：HTML5和CSS3实战",
     "author": "Ben Frain",
-    "file": "响应式Web设计：HTML5和CSS3实战 - Ben Frain.azw3",
+    "file": "响应式Web设计：HTML5和CSS3实战 - Ben Frain.mobi",
     "cover": "ibook-a1aabd9bd9.jpg",
     "tags": [
       "技术",
@@ -242,7 +242,7 @@
   {
     "title": "垃圾回收的算法与实现",
     "author": "中村成洋、相川光",
-    "file": "垃圾回收的算法与实现 - 中村成洋、相川光.azw3",
+    "file": "垃圾回收的算法与实现 - 中村成洋、相川光.mobi",
     "cover": "ibook-23074c5b0e.jpg",
     "tags": [
       "技术",
@@ -253,7 +253,7 @@
   {
     "title": "深度学习入门：基于Python的理论与实现",
     "author": "斋藤康毅",
-    "file": "深度学习入门：基于Python的理论与实现 - 斋藤康毅.azw3",
+    "file": "深度学习入门：基于Python的理论与实现 - 斋藤康毅.mobi",
     "cover": "ibook-966422d3de.jpg",
     "tags": [
       "AI/数据",
@@ -265,7 +265,7 @@
   {
     "title": "现代操作系统（第3版）",
     "author": "Andrew S. Tanenbaum",
-    "file": "现代操作系统（第3版） - Andrew S. Tanenbaum.azw3",
+    "file": "现代操作系统（第3版） - Andrew S. Tanenbaum.mobi",
     "cover": "ibook-f65b11f74a.jpg",
     "tags": [
       "技术",
@@ -275,7 +275,7 @@
   {
     "title": "程序是怎样跑起来的",
     "author": "矢泽久雄",
-    "file": "程序是怎样跑起来的 - 矢泽久雄.azw3",
+    "file": "程序是怎样跑起来的 - 矢泽久雄.mobi",
     "cover": "ibook-8949e57d0e.jpg",
     "tags": [
       "技术",
@@ -286,7 +286,7 @@
   {
     "title": "笑傲江湖",
     "author": "金庸",
-    "file": "笑傲江湖 - 金庸.azw3",
+    "file": "笑傲江湖 - 金庸.mobi",
     "cover": "ibook-0f4e14e848.jpg",
     "tags": [
       "小说",
@@ -297,7 +297,7 @@
   {
     "title": "算法图解",
     "author": "Aditya Bhargava",
-    "file": "算法图解 - Aditya Bhargava.azw3",
+    "file": "算法图解 - Aditya Bhargava.mobi",
     "cover": "ibook-5ecbf602c7.jpg",
     "tags": [
       "技术",
@@ -308,7 +308,7 @@
   {
     "title": "网络基本功系列",
     "author": "wizardforcel",
-    "file": "网络基本功系列 - wizardforcel.azw3",
+    "file": "网络基本功系列 - wizardforcel.mobi",
     "cover": "ibook-da37b499f7.jpg",
     "tags": [
       "技术",
@@ -318,7 +318,7 @@
   {
     "title": "网络是怎样连接的",
     "author": "户根勤",
-    "file": "网络是怎样连接的 - 户根勤.azw3",
+    "file": "网络是怎样连接的 - 户根勤.mobi",
     "cover": "ibook-006b5e13de.jpg",
     "tags": [
       "技术",
@@ -329,7 +329,7 @@
   {
     "title": "蛙",
     "author": "莫言",
-    "file": "蛙 - 莫言.azw3",
+    "file": "蛙 - 莫言.mobi",
     "cover": "ibook-99a9850f80.jpg",
     "tags": [
       "小说",
@@ -339,7 +339,7 @@
   {
     "title": "计算机是怎样跑起来的",
     "author": "矢泽久雄",
-    "file": "计算机是怎样跑起来的 - 矢泽久雄.azw3",
+    "file": "计算机是怎样跑起来的 - 矢泽久雄.mobi",
     "cover": "ibook-531577e8c8.jpg",
     "tags": [
       "技术",
@@ -350,7 +350,7 @@
   {
     "title": "雪国",
     "author": "川端康成",
-    "file": "雪国 - 川端康成.azw3",
+    "file": "雪国 - 川端康成.mobi",
     "cover": "ibook-eeca4433aa.jpg",
     "tags": [
       "小说",
