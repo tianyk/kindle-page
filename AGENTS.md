@@ -41,7 +41,7 @@
    - 页面不要引入 React/Vue/现代 JS；不要依赖 Flex/Grid 才能阅读。
    - 封面 160×240 JPEG 左右；页面显示 80×120。
    - 下载文件名用 ASCII fallback + `filename*=UTF-8''`；书名可以用中文。
-   - 只列 AZW3 / MOBI / PDF / TXT；EPUB 必须先在本地转换，不能直接列入。
+   - 页面最终只链接 AZW3 / PDF / TXT；EPUB/MOBI/AZW 可以作为 `books.json` 的源文件，但必须由 `pnpm convert` 或 Actions 转成 AZW3 后才显示。
    - 不要添加自动刷新、弹窗、外链字体、分析脚本。
 
 6. **技术栈固定。**
