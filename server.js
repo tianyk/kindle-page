@@ -5,7 +5,9 @@ const http = require("http");
 const fs = require("fs");
 const path = require("path");
 
-const ROOT = __dirname;
+const ROOT = process.env.LIBRARY_DIR
+  ? path.resolve(process.env.LIBRARY_DIR)
+  : __dirname;
 const PORT = Number(process.env.PORT) || 8000;
 const HOST = process.env.HOST || "0.0.0.0";
 
@@ -63,10 +65,19 @@ function sendFile(req, res, relativePath, options = {}) {
   };
 
   if (options.download) {
-    const filename =
-      path.basename(filePath).replace(/[^\x20-\x7E]/g, "").replace(/["\\]/g, "_") ||
-      "book.bin";
-    headers["Content-Disposition"] = `attachment; filename="${filename}"`;
+    const originalName = path.basename(filePath);
+    const extension = path.extname(originalName);
+    let asciiBase = originalName
+      .slice(0, originalName.length - extension.length)
+      .replace(/[^\x20-\x7E]/g, "")
+      .replace(/["\\]/g, " ")
+      .replace(/[^A-Za-z0-9._-]+/g, "-")
+      .replace(/^-+|-+$/g, "");
+    if (!asciiBase) asciiBase = "book";
+    const asciiName = `${asciiBase}${extension || ".bin"}`;
+    headers["Content-Disposition"] =
+      `attachment; filename="${asciiName}"; ` +
+      `filename*=UTF-8''${encodeURIComponent(originalName)}`;
     headers["Cache-Control"] = "no-store";
   }
 

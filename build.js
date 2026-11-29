@@ -4,7 +4,10 @@
 const fs = require("fs");
 const path = require("path");
 
-const ROOT = __dirname;
+const ROOT = process.env.LIBRARY_DIR
+  ? path.resolve(process.env.LIBRARY_DIR)
+  : __dirname;
+const STYLES = path.join(__dirname, "styles.css");
 const BOOKS_DIR = path.join(ROOT, "books");
 const COVERS_DIR = path.join(ROOT, "covers");
 
@@ -31,7 +34,7 @@ function build() {
   const books = JSON.parse(
     fs.readFileSync(path.join(ROOT, "books.json"), "utf8")
   );
-  const css = fs.readFileSync(path.join(ROOT, "styles.css"), "utf8");
+  const css = fs.readFileSync(STYLES, "utf8");
 
   const rows = [];
   const basicRows = [];
@@ -126,7 +129,9 @@ ${basicContent}
   fs.writeFileSync(path.join(ROOT, "index.html"), page, "utf8");
   fs.writeFileSync(path.join(ROOT, "basic.html"), basicPage, "utf8");
 
-  console.log(`Built index.html and basic.html with ${books.length} books`);
+  console.log(
+    `Built index.html and basic.html with ${books.length} books in ${ROOT}`
+  );
 }
 
 try {

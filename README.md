@@ -83,6 +83,29 @@ ipconfig getifaddr en0
 PORT=8001 pnpm start
 ```
 
+## 私密书库（不提交到 GitHub）
+
+公开仓库只放代码和空书库。个人书可以放在仓库外，例如：
+
+```text
+~/Documents/Books/Kindle/
+├── books/
+├── covers/
+├── books.json
+└── manifest.json
+```
+
+然后通过 `LIBRARY_DIR` 让同一套工具构建/预览私密书库：
+
+```bash
+LIBRARY_DIR="$HOME/Documents/Books/Kindle" pnpm build
+LIBRARY_DIR="$HOME/Documents/Books/Kindle" pnpm start
+```
+
+`LIBRARY_DIR` 里需要有 `books/`、`covers/`、`books.json`；`pnpm build` 会把 `index.html` / `basic.html` 写进该目录，`pnpm start` 也会服务该目录。
+
+这样个人书不会进入公开仓库，公开的 GitHub Pages 仍然是空书库。
+
 ## 修改页面后重新生成
 
 修改 `books.json`、`styles.css` 或增删书后：
